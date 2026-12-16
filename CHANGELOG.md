@@ -1,16 +1,27 @@
 # Release notes
 
-## Not released yet
-- **CRT monitor:** sends with flashing lines on a real CRT, as the original software did, with its screens, tutorial and
-  pictures. The lines adapt to the monitor's refresh rate, and Test in the setup wizard helps to find a good position. Not tested
-  with a real CRT yet. The web version has it too, with less exact timing.
+## 1.1.0
+Adds sending with a CRT monitor, the way the original software did it in the 1990s, and a web version.
 
-## Web version
-The app as a web page, with nothing to install: https://georgekiriazes.github.io/Datalink-Sync/. It sends through the same Pico and
-needs Chrome, Edge, or Firefox 151 or newer on a computer. The Windows app is unchanged.
+**Rather not install anything?** Use the web version in your browser: https://georgekiriazes.github.io/Datalink-Sync/
 
-The Pico firmware is no longer copied here. Get it from its own project, which always has the newest version:
-https://github.com/famiclone6502/DIY_Datalink_Adapter/releases/latest
+**New**
+- **CRT monitor:** sends by flashing lines on a real CRT, with the original's screens, tutorial and pictures. The lines adapt to the monitor's refresh rate (50 to 170 Hz), and **Test** in the setup wizard helps to find a good position for the watch.
+- **Web version:** the app as a web page, for Chrome, Edge, or Firefox 151 or newer on a computer. It sends through the same Pico, and can use a CRT monitor too, with less exact timing.
+
+**Changed**
+- Without an adapter, the setup wizard now suggests a CRT monitor, as the original did. Simulated sync is still there.
+- The Pico firmware is no longer copied here. It comes from its own project, which always has the newest version.
+
+**Warning:** while sending with a CRT monitor, the whole screen flickers. Do not use it if flickering light can cause you seizures.
+
+**Not tested yet**
+- CRT sending with a real CRT and watch. The lines, bytes and pauses were compared with the original's own CRT program, but nobody has tried it for real. If you do, please [tell us](https://github.com/GeorgeKiriazes/Datalink-Sync/issues) whether it worked. Flat screens (LCD, OLED, laptops) cannot send.
+- The web version with a real watch. A real Pico received everything correctly.
+
+**Which file?** Most people need `Datalink-Sync-1.1.0-Setup.exe`. The `-portable.zip` is the same app without an installer. What you typed in an older version is kept.
+
+**A Pico also needs its firmware**, made by famiclone6502. Download it from [DIY_Datalink_Adapter](https://github.com/famiclone6502/DIY_Datalink_Adapter/releases/latest). If your Pico already has it, you're set. The [README](https://github.com/GeorgeKiriazes/Datalink-Sync#readme) has step-by-step instructions.
 
 ## 1.0.0
 First release of Datalink Sync, an unofficial Windows 11 app for Timex Data Link watches.

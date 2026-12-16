@@ -71,6 +71,14 @@ The web version can do it too, but a browser's timing is less exact, so it may t
 
 **Nobody has tried this with a real CRT yet.** If you do, please [tell us](../../issues) whether it worked.
 
+### More WristApps
+The app comes with Timex's own WristApps for the Data Link 150 and 150s. The [WristApp Foundry](https://www.panix.com/~mpoly/timex/)
+by Michael Polymenakos has more to download, such as Numpad, Txtpad, NoPad and Animator. They are not included here and have not been
+tested on a watch with this app.
+
+Unpack the download, copy its `.zap` files into the `WristApps` folder next to the app (normally
+`%LOCALAPPDATA%\Programs\Timex Data Link\WristApps`) and start the app again. The web version cannot add WristApps.
+
 ### Removing it
 Use Windows Settings, Apps. What you typed stays in `%APPDATA%\TimexDataLink`; delete that folder to remove it too.
 
@@ -143,6 +151,7 @@ This project would not exist without these:
 |---|---|
 | [Timex Data Link software 2.1d](https://assets.timex.com/html/data_link_software.html) | The original Windows program by Timex and Microsoft that this app recreates. Timex still offers it for download. |
 | [Original WristApps](https://assets.timex.com/html/data_link_wristapps.html) | Timex's page of extra programs for the Data Link 150 and 150s. |
+| [WristApp Foundry](https://www.panix.com/~mpoly/timex/) | More WristApps, written by Michael Polymenakos. See [how to add them](#more-wristapps). |
 | [timex_datalink_client](https://github.com/synthead/timex_datalink_client) | The Ruby library by synthead that documents how to talk to the watches. This app's protocol code is a translation of it. |
 | [Timex Notebook Adapter](https://en.wikipedia.org/wiki/Timex_Datalink#Notebook_adapter) | The original adapter from 1997. It plugs into a serial port and sends data with a red LED, for laptops whose screens could not. It should also work with this app, through a COM port, but that has not been tested. |
 | [DIY_Datalink_Adapter](https://github.com/famiclone6502/DIY_Datalink_Adapter) | The adapter rebuilt with a Raspberry Pi Pico or Arduino, by famiclone6502. This app uses its Pico firmware. |
