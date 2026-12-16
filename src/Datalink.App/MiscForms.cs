@@ -30,7 +30,7 @@ sealed class SystemInfoForm : RetroForm
         (string, string)[] rows =
         [
             ("Timex Data Link version:", Program.Version), ("Device type:", store.Can.Name),
-            ("Output type:", store.UseAdapter ? "Timex Notebook Adapter" : "Simulated Sync"),
+            ("Output type:", Store.NameOf(store.Output)),
             ("Adapter port:", store.Port == "" ? "Automatic" : store.Port),
             ("Serial ports found:", ports.Length == 0 ? "None" : string.Join(", ", ports)),
             ("Raspberry Pi Pico found on:", pico.Length == 0 ? "None" : string.Join(", ", pico)),

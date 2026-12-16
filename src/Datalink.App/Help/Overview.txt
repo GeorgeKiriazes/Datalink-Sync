@@ -1,4 +1,4 @@
-This app prepares information on your PC and sends it to a Timex Data Link watch through a Notebook Adapter, or through a Raspberry Pi Pico that takes its place.
+This app prepares information on your PC and sends it to a Timex Data Link watch through a Notebook Adapter, a Raspberry Pi Pico that takes its place, or a CRT monitor.
 
 1. Click a button on the main window (Appointments, Alarms and so on) and type in your information.
 2. In each window, choose whether it should be sent. The number on each button shows how many entries will be sent.

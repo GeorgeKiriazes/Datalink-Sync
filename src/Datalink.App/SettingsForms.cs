@@ -234,16 +234,18 @@ sealed class WizardForm : RetroForm
     readonly List<Control> pageControls = [];
     readonly Button back, next, finish;
     WatchModel? model;
-    bool adapter;
+    OutputType output;
     string port;
-    int page;
+    int spacing, page;
     protected override string HelpTopic => "Setup";
 
     public WizardForm(Store store) : base("Timex Data Link Setup Wizard", 564, 365)
     {
         this.store = store;
         (model, port) = (store.Device, store.Port);
-        adapter = store.UseAdapter || store.Device == null && AdapterLink.PicoPorts().Length > 0;
+        spacing = store.LineSpacing;
+        // Without an adapter the original sent with the monitor.
+        output = store.Device != null ? store.Output : AdapterLink.PicoPorts().Length > 0 ? OutputType.Adapter : OutputType.Monitor;
         Line(16, 316, 530);
         Btn("&Help", 201, 330, () => HelpForm.Open(this, HelpTopic));
         CancelButton = Btn("&Cancel", 273, 330, () => { DialogResult = DialogResult.Cancel; Close(); });
@@ -251,7 +253,7 @@ sealed class WizardForm : RetroForm
         next = Btn("&Next >", 409, 330, () => { if (page == 2 && model == null) Retro.Info(this, "Please click the picture that matches your watch."); else Go(page + 1); });
         finish = Btn("&Finish", 481, 330, () =>
         {
-            (store.Device, store.UseAdapter, store.Port) = (model, adapter, port);
+            (store.Device, store.Output, store.Port, store.LineSpacing) = (model, output, port, spacing);
             DialogResult = DialogResult.OK;
             Close();
         });
@@ -264,7 +266,7 @@ sealed class WizardForm : RetroForm
         foreach (var c in pageControls) { Controls.Remove(c); c.Dispose(); }
         pageControls.Clear();
         var before = Controls.Cast<Control>().ToHashSet();
-        new Action[] { Welcome, CommMode, SelectDevice, RoadWarrior, OutputType, Confirmation }[page]();
+        new Action[] { Welcome, CommMode, SelectDevice, RoadWarrior, SelectOutput, Confirmation }[page]();
         pageControls.AddRange(Controls.Cast<Control>().Where(c => !before.Contains(c)));
         back.Enabled = page > 0;
         next.Enabled = page < 5;
@@ -283,8 +285,8 @@ sealed class WizardForm : RetroForm
 
     void Welcome()
     {
-        Heading("Welcome to Timex Data Link", "The Timex Data Link Watch comes in several different styles. This app sends data to it through a Timex Notebook Adapter, " +
-            "or a Raspberry Pi Pico that takes its place. This wizard will guide you through selecting a watch type and an output type.");
+        Heading("Welcome to Timex Data Link", "The Timex Data Link Watch comes in several different styles. This app sends data to it with a Timex Notebook Adapter, " +
+            "a Raspberry Pi Pico that takes its place, or a CRT monitor. This wizard will guide you through selecting a watch type and an output type.");
         Art("wizard-welcome");
     }
 
@@ -319,47 +321,89 @@ sealed class WizardForm : RetroForm
 
     void RoadWarrior()
     {
-        Heading("Are you a Road Warrior?", "Any Timex Data Link Watch will work with your PC if you use a Timex Notebook Adapter, or a Raspberry Pi Pico with the DIY_Datalink_Adapter firmware.  Without one, you can still enter data and try a simulated sync.");
-        var yes = Option("&Yes, I have an adapter or a Pico", 18, 148, 290, on: adapter);
-        var no = Option("N&o, I do not have an adapter", 18, 171, 290, on: !adapter);
-        yes.CheckedChanged += (_, _) => adapter = yes.Checked;
+        Heading("Are you a Road Warrior?", "Any Timex Data Link Watch will work with your PC if you use a Timex Notebook Adapter, or a Raspberry Pi Pico with the DIY_Datalink_Adapter firmware.  Without one, you can use a CRT monitor.");
+        var yes = Option("&Yes, I have an adapter or a Pico", 18, 148, 290, on: output == OutputType.Adapter);
+        var no = Option("N&o, I do not have an adapter", 18, 171, 290, on: output != OutputType.Adapter);
+        var other = output == OutputType.Simulated ? output : OutputType.Monitor;
+        yes.CheckedChanged += (_, _) => output = yes.Checked ? OutputType.Adapter : other;
         Art("wizard-adapter");
     }
 
-    void OutputType()
+    void SelectOutput()
     {
-        Heading("Select Output Type", "To transmit via the Timex Notebook Adapter or a Pico, click the adapter on the right. To only see what would be sent, click the monitor.");
-        Label("Adapter port:", 17, 142, 200);
+        Heading("Select Output Type", "To transmit via a CRT monitor, click the monitor on the right. To transmit via the Timex Notebook Adapter or a Pico, click the adapter. A simulated sync only shows what would be sent.");
+        var about = Label("", 17, 226, 290, 84, format: Retro.Wrap);
+        var portLabel = Label("Adapter port:", 17, 142, 200);
         string[] pico = AdapterLink.PicoPorts(), ports = AdapterLink.PortNames();
         string automatic = pico.Length > 0 ? $"Automatic (Pico found on {pico[0]})" : "Automatic (no Pico found)";
         string[] values = ["", .. ports.Union(port == "" ? [] : new[] { port })];
         var combo = Combo(17, 160, 230, [automatic, .. values[1..]], Array.IndexOf(values, port));
         combo.SelectedIndexChanged += (_, _) => port = values[combo.SelectedIndex];
-        var result = Label("", 17, 226, 290, 40, format: Retro.Wrap);
         Button test = null!;
-        test = Btn("&Test Adapter", 17, 192, async () =>
+        test = Btn("&Test", 17, 192, async () =>
         {
-            string name = port != "" ? port : AdapterLink.PicoPorts().FirstOrDefault() ?? "";
             test.Enabled = false;
-            result.Text = "Looking for the adapter...";
-            bool found = name != "" && await AdapterLink.IsAdapterAsync(name);
-            if (result.IsDisposed) return;
-            result.Text = found ? $"The adapter answered on {name}." : "Timex Notebook Adapter not found.\nPlease check connection to PC.";
+            string result = output == OutputType.Monitor ? await TestMonitor() : await TestAdapter();
+            if (about.IsDisposed) return;
+            about.Text = result;
             test.Enabled = true;
         }, 100);
 
+        async Task<string> TestAdapter()
+        {
+            string name = port != "" ? port : AdapterLink.PicoPorts().FirstOrDefault() ?? "";
+            about.Text = "Looking for the adapter...";
+            return name != "" && await AdapterLink.IsAdapterAsync(name) ? $"The adapter answered on {name}." : "Timex Notebook Adapter not found.\nPlease check connection to PC.";
+        }
+
+        async Task<string> TestMonitor()
+        {
+            try
+            {
+                using var link = new ScreenLink(Handle, spacing);
+                await link.PrepareAsync(default);
+                await link.TestAsync();
+                spacing = link.Screen.Adjust;
+                return "Congratulations! You are now ready to enter the world of wireless PC-to-Watch communications.";
+            }
+            catch (OperationCanceledException) { return "If the watch did not beep, make sure that it reads COMM READY and try another distance. Then click Test again and change the line spacing with the up and down arrow keys."; }
+            catch (DatalinkException e) { return e.Message; }
+            finally { Activate(); }
+        }
+
+        void ShowChoice()
+        {
+            portLabel.Visible = combo.Visible = output == OutputType.Adapter;
+            test.Visible = output != OutputType.Simulated;
+            test.Text = output == OutputType.Monitor ? "&Test" : "&Test Adapter";
+            about.Text = output switch
+            {
+                OutputType.Monitor => "This needs a real CRT monitor. Flat screens cannot send. Test fills the screen with flashing lines, so that you can find a good position for the watch. Do not use it if flickering light can cause you seizures.",
+                OutputType.Simulated => "Nothing is sent. You see what your watch would have received.",
+                _ => "",
+            };
+        }
+        ShowChoice();
+
+        OutputType[] rows = [OutputType.Monitor, OutputType.Adapter, OutputType.Simulated];
         var panel = Put(new Panel { BackColor = Retro.Face }, 324, 16, 222, 267);
         panel.Paint += (_, e) =>
         {
             using var teal = new SolidBrush(Retro.Teal);
-            e.Graphics.FillRectangle(teal, 2, adapter ? 88 : 2, 217, 85);
+            e.Graphics.FillRectangle(teal, 2, 2 + 86 * Array.IndexOf(rows, output), 217, 85);
             App.Art.Draw(e.Graphics, App.Art.Get("output-crt"), 98, 10);
             App.Art.Draw(e.Graphics, App.Art.Get("output-adapter"), 98, 96);
-            Retro.Text(e.Graphics, "Simulated\nSync", Retro.Bold, new(4, 12, 92, 40), Color.Black, Retro.Center);
+            Retro.Text(e.Graphics, "CRT\nMonitor", Retro.Bold, new(4, 12, 92, 40), Color.Black, Retro.Center);
             Retro.Text(e.Graphics, "Notebook\nAdapter or Pico", Retro.Bold, new(4, 98, 92, 40), Color.Black, Retro.Center);
+            Retro.Text(e.Graphics, "Simulated Sync\n(nothing is sent)", Retro.Bold, new(4, 204, 214, 40), Color.Black, Retro.Center);
             Retro.Sunken(e.Graphics, panel.ClientRectangle);
         };
-        panel.MouseClick += (_, e) => { if (e.Y < 175) { adapter = e.Y >= 88; panel.Invalidate(); } };
+        panel.MouseClick += (_, e) =>
+        {
+            output = rows[Math.Clamp((e.Y - 2) / 86, 0, 2)];
+            ShowChoice();
+            panel.Invalidate();
+        };
     }
 
     void Confirmation()
@@ -368,9 +412,9 @@ sealed class WizardForm : RetroForm
         Label("Watch Type:", 17, 94, 80);
         Label(WatchCapabilities.For(model!.Value).Name, 102, 94, 210);
         Label("Output Type:", 17, 120, 80);
-        Label(adapter ? "Timex Notebook Adapter" : "Simulated Sync", 102, 120, 210);
+        Label(Store.NameOf(output), 102, 120, 210);
         Label("Port:", 17, 146, 80);
-        Label(!adapter ? "None" : port == "" ? "Automatic" : port, 102, 146, 210);
+        Label(output != OutputType.Adapter ? "None" : port == "" ? "Automatic" : port, 102, 146, 210);
         Label("NOTE:  You can change these options at any time through the 'Advanced' dialog (located under the FILE menu) or on the COMM READY dialog just prior to sending.", 17, 200, 290, 60, format: Retro.Wrap);
         Art("wizard-welcome");
     }

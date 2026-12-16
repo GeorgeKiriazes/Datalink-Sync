@@ -1,5 +1,10 @@
 # Release notes
 
+## Not released yet
+- **CRT monitor:** sends with flashing lines on a real CRT, as the original software did, with its screens, tutorial and
+  pictures. The lines adapt to the monitor's refresh rate, and Test in the setup wizard helps to find a good position. Not tested
+  with a real CRT yet. The web version has it too, with less exact timing.
+
 ## Web version
 The app as a web page, with nothing to install: https://georgekiriazes.github.io/Datalink-Sync/. It sends through the same Pico and
 needs Chrome, Edge, or Firefox 151 or newer on a computer. The Windows app is unchanged.

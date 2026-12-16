@@ -1,6 +1,6 @@
 // Help, About, Import, Print and backup files. See MiscForms.cs.
 import { ask, error, info, Win } from "./ui.js";
-import { call, can, dateText, facts, replaceStore, store, timeText } from "./core.js";
+import { call, can, dateText, facts, output, outputName, replaceStore, store, timeText } from "./core.js";
 import { describe, known, supported } from "./adapter.js";
 
 const Topics = ["Overview", "Setup", "Sending Data", "Appointments", "Anniversaries", "Phone Numbers", "Make a List", "Time Settings", "Alarms", "WristApps", "Watch Sounds", "Play Tunes", "Import", "Your Watch"];
@@ -34,7 +34,7 @@ export function about() {
 
 async function systemInfo() {
   const rows = [
-    ["Timex Data Link version:", facts.version], ["Device type:", can().Name], ["Output type:", store.UseAdapter ? "Timex Notebook Adapter" : "Simulated Sync"],
+    ["Timex Data Link version:", facts.version], ["Device type:", can().Name], ["Output type:", outputName[output()]],
     ["Browser can reach USB devices:", supported ? "Yes" : "No"], ["Adapter:", describe(await known())],
     ["Sound themes:", facts.themes.length], ["WristApps:", facts.wristApps.length],
   ];

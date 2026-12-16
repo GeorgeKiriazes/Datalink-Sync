@@ -130,7 +130,7 @@ sealed class MainForm : RetroForm
         Item(help, "Timex Data &Link WristApp Help...", () => HelpForm.Open(this, "WristApps"));
         Item(help, "&Play Tunes Help...", () => HelpForm.Open(this, "Play Tunes"));
         help.DropDownItems.Add(new ToolStripSeparator());
-        Item(help, "&Tutorial on Sending Data", () => new TutorialForm(sending: false).ShowDialog(this));
+        Item(help, "&Tutorial on Sending Data", () => new TutorialForm(store, sending: false).ShowDialog(this));
         Item(help, "&Contact Information", () => new ContactForm().ShowDialog(this));
         Item(help, "&About Timex Data Link...", () => new AboutForm(store).ShowDialog(this));
 

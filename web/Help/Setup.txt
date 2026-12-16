@@ -4,7 +4,13 @@ SELECT DEVICE TYPE
 Put the watch in COMM MODE and click the picture that looks exactly like its display. COMM READY without a number is a Data Link 50 or 70, V2.0 is a 150 and V2.1 is a 150s. Click Other Devices for anything else.
 
 SELECT OUTPUT TYPE
-Choose the Notebook Adapter (or Pico), or Simulated Sync to only see what would be sent.
+Choose CRT Monitor, the Notebook Adapter (or Pico), or Simulated Sync to only see what would be sent.
+
+CRT MONITOR
+Lines flash on the monitor and the watch's sensor reads them, as in the 1990s. This needs a real CRT with a glass tube. Flat screens (LCD, OLED, laptops) cannot do it. This way of sending has not been tested with a real CRT yet.
+Open this page on the CRT. The page measures how often the monitor refreshes; 50 to 170 times a second will do.
+Click Test to fill the screen with the synchronizing lines. Hold the watch, showing COMM READY, 10 to 16 inches (25 to 40 cm) from the middle. If it does not beep, change the line spacing with the up and down arrow keys. Press Enter when it beeps, or Esc to cancel.
+Browsers cannot always keep the exact timing this needs. If the watch reports errors, close other programs and tabs, or use the Windows app.
 
 CHOOSE ADAPTER
 A web page may only use a USB device that you have allowed. Click Choose Adapter, pick the Pico from the browser's list and click Connect. The browser remembers it. Click Test Adapter to check that it answers.

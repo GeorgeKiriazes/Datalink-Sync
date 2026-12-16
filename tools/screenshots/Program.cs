@@ -45,14 +45,17 @@ static class Screenshots
         Shot("about", new AboutForm(store));
         Shot("system-info", new SystemInfoForm(store));
         Shot("contact", new ContactForm());
-        Pages("tutorial", new TutorialForm(true), "&Next >", 8);
+        store.Output = OutputType.Adapter;
+        Pages("tutorial", new TutorialForm(store, true), "&Next >", 8);
+        store.Output = OutputType.Monitor;
+        Pages("tutorial-crt", new TutorialForm(store, true), "&Next >", 6);
         store.Device = null;
         Pages("wizard", new WizardForm(store), "&Next >", 3);
         store.Device = WatchModel.Datalink150;
-        Pages("setup", new WizardForm(store), "&Next >", 4);
+        Pages("setup", new WizardForm(store), "&Next >", 4);  // with a CRT monitor
 
         // Modal windows: photographed by a timer while the real sending sequence runs (simulated).
-        store.UseAdapter = false;
+        store.Output = OutputType.Simulated;
         using var main = new MainForm(store);
         main.Show();
         Application.DoEvents();

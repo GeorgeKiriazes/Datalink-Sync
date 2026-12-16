@@ -5,11 +5,22 @@ using Datalink.Core.Tunes;
 
 namespace Datalink.App;
 
+/// <summary>How data gets to the watch.</summary>
+enum OutputType { Adapter, Monitor, Simulated }
+
 /// <summary>Everything the user has entered. Saved as readable JSON in the user's AppData folder.</summary>
 sealed class Store
 {
     public WatchModel? Device { get; set; }
-    public bool UseAdapter { get; set; }             // false: simulated sync
+    public bool UseAdapter { get; set; }
+    public bool UseMonitor { get; set; }             // neither: simulated sync
+    [JsonIgnore] public OutputType Output
+    {
+        get => UseAdapter ? OutputType.Adapter : UseMonitor ? OutputType.Monitor : OutputType.Simulated;
+        set => (UseAdapter, UseMonitor) = (value == OutputType.Adapter, value == OutputType.Monitor);
+    }
+    public static string NameOf(OutputType output) => output switch { OutputType.Adapter => "Timex Notebook Adapter", OutputType.Monitor => "CRT Monitor", _ => "Simulated Sync" };
+    public int LineSpacing { get; set; }             // CRT monitor: correction in percent
     public string Port { get; set; } = "";           // empty: find the adapter automatically
     public bool ShowTutorial { get; set; } = true;
 

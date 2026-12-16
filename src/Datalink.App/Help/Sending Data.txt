@@ -1,6 +1,7 @@
 1. Press MODE on the watch until it shows COMM MODE. After a few seconds it shows COMM READY.
 2. Click Send to Watch, then Send.
-3. Hold the watch so that its sensor faces the LED of the adapter, 1/4 inch to 2 inches (1 to 5 cm) away. The first nine seconds are a synchronizing signal, which gives you time to find the right position.
+3. With an adapter: hold the watch so that its sensor faces the LED of the adapter, 1/4 inch to 2 inches (1 to 5 cm) away. The first nine seconds are a synchronizing signal, which gives you time to find the right position.
+   With a CRT monitor: hold the watch in front of the middle of the screen, 10 to 16 inches (25 to 40 cm) away. White lines appear first; steady beeping means the position is right. The data follows after about eight seconds. Enter stops it.
 4. Keep still while the watch beeps. When it is done it shows COMM DONE, DATA OK.
 
 The app checks that the adapter received every byte. It cannot tell whether the watch did: only the watch's own display shows that.
@@ -11,6 +12,11 @@ Time, alarms, WristApps and sounds are separate and only change when you send th
 
 IF THE WATCH SHOWS AN ERROR
 Put it back into COMM READY and click Retry. Shade the watch from bright light and flickering lamps, and try another distance.
+
+CRT MONITOR
+The whole screen flickers while sending. Do not use this if flickering light can cause you seizures.
+Every picture must be shown for exactly one refresh of the monitor. If one stays too long, the watch reports an error: close other programs and send again.
+If the watch does not beep at all, try Test in File, Advanced. The up and down arrow keys change the line spacing until it beeps.
 
 SIMULATED SYNC
 Goes through the same steps without an adapter and lists every packet under Details.

@@ -1,4 +1,4 @@
-This page prepares information in your browser and sends it to a Timex Data Link watch through a Raspberry Pi Pico, or an original Notebook Adapter. Nothing has to be installed.
+This page prepares information in your browser and sends it to a Timex Data Link watch through a Raspberry Pi Pico, an original Notebook Adapter or a CRT monitor. Nothing has to be installed.
 
 1. Click a button on the main window (Appointments, Alarms and so on) and type in your information.
 2. In each window, choose whether it should be sent. The number on each button shows how many entries will be sent.

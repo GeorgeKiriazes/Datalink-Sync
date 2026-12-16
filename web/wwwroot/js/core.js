@@ -29,6 +29,11 @@ export async function start() {
 export function save() { localStorage.setItem(Key, JSON.stringify(store)); }
 export function replaceStore(next) { store = next; save(); }
 
+/** How data gets to the watch: "Adapter", "Monitor" or "Simulated". */
+export const output = () => store.UseAdapter ? "Adapter" : store.UseMonitor ? "Monitor" : "Simulated";
+export const setOutput = to => Object.assign(store, { UseAdapter: to === "Adapter", UseMonitor: to === "Monitor" });
+export const outputName = { Adapter: "Timex Notebook Adapter", Monitor: "CRT Monitor", Simulated: "Simulated Sync" };
+
 export const model = () => store.Device ?? "Datalink150";
 export const can = () => facts.models[model()];
 

@@ -4,6 +4,7 @@
 
 An unofficial Windows 11 app for Timex Data Link watches. It sends alarms, appointments, phone numbers, to-do lists,
 anniversaries and the time to the watch, through a Raspberry Pi Pico that takes the place of the Timex Notebook Adapter.
+If you still have a CRT monitor, it can also send [the original way](#sending-with-a-crt-monitor), with flashing lines.
 
 It looks and works like the original Timex Data Link 2.1d software, needs no Wine or old PC, and adds one thing:
 **Play Tunes**, a small melody creator for the watch's buzzer.
@@ -19,8 +20,8 @@ Pico and click **Connect**. What you type stays in your browser. Details: [web](
 
 ## Install
 
-You need a Windows 11 PC (64-bit), a Raspberry Pi Pico with a USB **data** cable, and the watch.
-Without a Pico you can still enter data and run a simulated sync.
+You need a Windows 11 PC (64-bit), a Raspberry Pi Pico with a USB **data** cable (or a CRT monitor), and the watch.
+Without either you can still enter data and run a simulated sync.
 
 ### 1. The app
 1. Open the [latest release](../../releases/latest) and download `Datalink-Sync-…-Setup.exe`. The `-portable.zip` needs no
@@ -54,6 +55,22 @@ The setup wizard asks which watch you have and finds the Pico by itself. **Test 
 
 Bright light and flickering lamps can disturb the watch's sensor. Shade it if the watch reports an error.
 
+### Sending with a CRT monitor
+Choose **CRT Monitor** under *Send Using*. No Pico is needed, but the monitor must be a real CRT, the kind with a glass tube. Flat
+screens draw the whole picture at once instead of line by line, so the watch sees no flashes.
+
+1. Move the app's window to the CRT, and send.
+2. After a moment of measuring the monitor, white lines appear. Hold the watch in front of the middle of the screen, 10 to 16
+   inches (25 to 40 cm) away, until it beeps steadily. The data follows by itself. Enter stops it.
+
+If the watch does not beep, use **Test** in File, Advanced: it shows the lines until you press Enter, and the up and down arrow
+keys change their spacing. Refresh rates from 50 to 170 Hz work; the lines are spaced to match.
+
+The whole screen flickers while sending. **Do not use this if flickering light can cause you seizures.**
+The web version can do it too, but a browser's timing is less exact, so it may take more tries.
+
+**Nobody has tried this with a real CRT yet.** If you do, please [tell us](../../issues) whether it worked.
+
 ### Removing it
 Use Windows Settings, Apps. What you typed stays in `%APPDATA%\TimexDataLink`; delete that folder to remove it too.
 
@@ -75,7 +92,9 @@ Use Windows Settings, Apps. What you typed stays in `%APPDATA%\TimexDataLink`; d
 - A melody made in Play Tunes was sent to a real watch, and it played.
 - The web version, in Chrome: every byte arrived at a real Pico and was echoed back correctly, with the same data and pauses as
   the Windows app.
-- **Not tested:** the web version with a real watch, or in other browsers, and the fit of a printed enclosure.
+- CRT sending was compared with the original software's own CRT program, running in an emulator: the same bytes, lines and pauses.
+  On flat screens, the right lines appear, each for exactly one refresh.
+- **Not tested:** CRT sending with a real CRT and watch, the web version with a real watch, or in other browsers, and the fit of a printed enclosure.
 
 ## Play Tunes
 ![Play Tunes](docs/images/app/play-tunes.png)
@@ -127,11 +146,13 @@ This project would not exist without these:
 | [timex_datalink_client](https://github.com/synthead/timex_datalink_client) | The Ruby library by synthead that documents how to talk to the watches. This app's protocol code is a translation of it. |
 | [Timex Notebook Adapter](https://en.wikipedia.org/wiki/Timex_Datalink#Notebook_adapter) | The original adapter from 1997. It plugs into a serial port and sends data with a red LED, for laptops whose screens could not. It should also work with this app, through a COM port, but that has not been tested. |
 | [DIY_Datalink_Adapter](https://github.com/famiclone6502/DIY_Datalink_Adapter) | The adapter rebuilt with a Raspberry Pi Pico or Arduino, by famiclone6502. This app uses its Pico firmware. |
+| [timex_datalink_crt](https://github.com/synthead/timex_datalink_crt) | The Ruby library by synthead that sends with a CRT monitor. The thickness of the lines comes from it. |
 | [timex-datalink-arduino](https://github.com/synthead/timex-datalink-arduino) | Another Notebook Adapter replacement, for Arduino, by synthead. |
 | [Timex Datalink on Wikipedia](https://en.wikipedia.org/wiki/Timex_Datalink) | The history of the watches. |
 
 ## Credits and license
-Protocol: [timex_datalink_client](https://github.com/synthead/timex_datalink_client) (MIT). The full text is in
+Protocol: [timex_datalink_client](https://github.com/synthead/timex_datalink_client) and
+[timex_datalink_crt](https://github.com/synthead/timex_datalink_crt) (MIT). The full text is in
 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). The Pico firmware is not part of this project: it comes from
 [DIY_Datalink_Adapter](https://github.com/famiclone6502/DIY_Datalink_Adapter), under its own license (BSD-3-Clause).
 An unchanged copy is kept in [`tools/pico-firmware-backup`](tools/pico-firmware-backup) in case that page ever disappears.

@@ -2,8 +2,10 @@ This project uses work by others.
 
 ====================================================================================================
 timex_datalink_client, https://github.com/synthead/timex_datalink_client
-The watch protocol in src/Datalink.Core/Protocol is a translation of this Ruby library (MIT license, as stated in its
-package description). Copyright its authors.
+timex_datalink_crt, https://github.com/synthead/timex_datalink_crt
+The watch protocol in src/Datalink.Core/Protocol is a translation of the first of these Ruby libraries, and the thickness
+of the lines in src/Datalink.Core/Transport/ScreenFrames.cs comes from the second (MIT license, as stated in their package
+descriptions). Copyright their authors.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 documentation files (the "Software"), to deal in the Software without restriction, including without limitation the

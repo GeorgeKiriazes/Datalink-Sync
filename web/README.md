@@ -2,7 +2,8 @@
 
 The same app as a web page: **https://georgekiriazes.github.io/Datalink-Sync/**
 
-It needs Chrome, Edge, or Firefox 151 or newer on a computer to reach the Pico. Other browsers can only run the simulated sync.
+It needs Chrome, Edge, or Firefox 151 or newer on a computer to reach the Pico. Other browsers can only
+send with a CRT monitor, where the timing is less exact than in the Windows app, or run the simulated sync.
 What you type is saved in the browser. **File, Save Backup** makes a `data.json` that the Windows app can also read (put it in
 `%APPDATA%\TimexDataLink`), and **File, Open Backup** reads one.
 
@@ -13,7 +14,7 @@ Only what is different from the Windows app. The rest is used from the main fold
 |---|---|
 | `Bridge.cs` | Lets the page use the C# code |
 | `Help` | Help pages that differ from the Windows app's |
-| `wwwroot` | The page: `js/adapter.js` talks to the Pico, `js/ui.js` draws the windows, the other scripts are the windows themselves |
+| `wwwroot` | The page: `js/adapter.js` talks to the Pico, `js/screen.js` sends with a CRT monitor, `js/ui.js` draws the windows, the other scripts are the windows themselves |
 
 | Used from the main folders | |
 |---|---|

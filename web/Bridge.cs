@@ -66,7 +66,8 @@ namespace Datalink.Web
             "start" => Start(),
             "load" => Load(a[0].GetString()!),
             "status" => Status(ToStore(a[0])),
-            "build" => Build(ToStore(a[0]), sample: a[1].GetBoolean(), adapter: a[2].GetBoolean()),
+            "build" => Build(ToStore(a[0]), sample: a[1].GetBoolean(), Enum.Parse<OutputType>(a[2].GetString()!), a[3].GetInt32(), a[4].GetDouble()),
+            "syncLines" => SyncLines(a[0].GetInt32(), new(a[1].GetDouble(), Adjust: a[2].GetInt32())),
             "date" => a[0].GetString() is { Length: > 0 } d ? new { text = Typed.Date(d), iso = Typed.ToDate(d).ToString("yyyy-MM-dd") } : new { text = "", iso = "" },
             "time" => Typed.Time(a[0].GetString()!, a[1].GetInt32()) is { Length: > 0 } t ? new { text = t, iso = Typed.ToTime(t).ToString("HH:mm:ss") } : new { text = "", iso = "" },
             "wristAppSize" => Catalog.WristApp(a[1].GetString()!)?.CodeFor(ToStore(a[0]).Model, a[2].GetString()).Length ?? 0,
@@ -159,26 +160,44 @@ namespace Datalink.Web
 
         // ---- sending ----
 
-        /// <summary>The packets to send now. For the adapter, the time is set ahead by what passes until the watch receives it.</summary>
-        static object Build(Store store, bool sample, bool adapter)
+        /// <summary>The packets to send now. The time is set ahead by what passes until the watch receives it.</summary>
+        /// <param name="height">For a CRT monitor: the screen's height in pixels, and how often it refreshes.</param>
+        static object Build(Store store, bool sample, OutputType output, int height, double refreshRate)
         {
+            var screen = new ScreenTiming(refreshRate, Adjust: store.LineSpacing);
+            if (output == OutputType.Monitor) Check(screen);
             WatchData Gather(DateTime at) => sample ? Sample(store, at) : store.ToWatchData(at);
             var now = DateTime.Now;
             var data = Gather(now);
             var packets = PacketBuilder.Build(store.Model, data);
-            if (adapter)
+            if (output != OutputType.Simulated)
             {
                 using var link = new AdapterLink("");
-                packets = PacketBuilder.Build(store.Model, Gather(DateTime.Now + link.ClockDelay(packets)));
+                var delay = output == OutputType.Adapter ? link.ClockDelay(packets) : ScreenFrames.ClockDelay(packets, screen);
+                packets = PacketBuilder.Build(store.Model, Gather(DateTime.Now + delay));
             }
             return new
             {
                 packets = packets.Select(p => new { description = p.Description, bytes = p.Bytes.Select(b => (int)b) }),
                 text = SimulatedLink.Describe(packets),
+                frames = output == OutputType.Monitor ? ScreenFrames.From(packets, screen).Select(f => ScreenFrames.Lines(f, height, screen)) : null,
+                lineHeight = ScreenFrames.LineHeight(height),
                 empty = packets.Count <= 3,  // only sync, start and end
                 wristApp = data.WristApp?.Length ?? 0,
                 mayOverwriteWristApp = data is { WristApp: null, SoundTheme: { } theme } && store.WristAppOnWatch + theme.Length > Store.UserMemory,
             };
+        }
+
+        /// <summary>The pictures of the synchronizing signal, to be repeated.</summary>
+        static object SyncLines(int height, ScreenTiming screen)
+        {
+            Check(screen);
+            return new { frames = ScreenFrames.SyncFlash(screen).Select(f => ScreenFrames.Lines(f, height, screen)), lineHeight = ScreenFrames.LineHeight(height), limit = ScreenTiming.AdjustLimit };
+        }
+
+        static void Check(ScreenTiming screen)
+        {
+            if (!screen.Fits) throw new DatalinkException($"This screen refreshes {screen.RefreshRate:0} times a second. Choose {ScreenTiming.Slowest} to {ScreenTiming.Fastest} in the display settings.");
         }
 
         /// <summary>Like the original: one example of everything, without touching the user's own entries.</summary>

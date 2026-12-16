@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using Datalink.App;
 using Datalink.Core.Protocol;
+using Datalink.Core.Transport;
 using Datalink.Core.Tunes;
 using Xunit;
 
@@ -223,6 +224,38 @@ public class AppTests : IDisposable
         Assert.Equal("New Tune", store.Tune);
         Assert.Equal([new Note(0xF, 2), new Note(0x8, 2)], store.ThemeToSend()![SoundSlot.AlarmBeep].Single().Notes);
     });
+
+    [Fact]
+    public void OutputTypeIsSavedSoThatOlderVersionsCanReadIt()
+    {
+        var store = Store.Load();
+        Assert.Equal(OutputType.Simulated, store.Output);
+        store.Output = OutputType.Monitor;
+        store.Save();
+        store = Store.Load();
+        Assert.Equal(OutputType.Monitor, store.Output);
+        Assert.False(store.UseAdapter);
+        store.Output = OutputType.Adapter;
+        Assert.False(store.UseMonitor);
+    }
+
+    /// <summary>Runs only when DATALINK_SCREEN is set, as it needs a graphics driver. Uses a small, dark part of the screen.</summary>
+    [Fact]
+    public async Task ScreenSendsEveryFrameOnce()
+    {
+        if (Environment.GetEnvironmentVariable("DATALINK_SCREEN") is null) return;
+        var data = new WatchData();
+        data.Clocks.Add(new(1, Now, "EST", false));
+        var packets = PacketBuilder.Build(WatchModel.Datalink150, data);
+        using var link = new ScreenLink(0, bounds: new(40, 40, 320, 480), light: 0.1f);
+        await link.PrepareAsync(default);
+        var time = System.Diagnostics.Stopwatch.StartNew();
+        await link.SendAsync(packets, null, default);
+        double refreshes = time.Elapsed.TotalSeconds * link.Screen.RefreshRate;
+        Assert.True(link.Missed == 0, $"{link.Missed} late at {link.Screen.RefreshRate:0.0} Hz");
+        int frames = ScreenFrames.From(packets, link.Screen).Count;
+        Assert.InRange(refreshes, frames - 1, frames + 5);
+    }
 
     /// <summary>Runs only when DATALINK_PORT names a port with an adapter. Uses the app's own sending window.</summary>
     [Fact]
