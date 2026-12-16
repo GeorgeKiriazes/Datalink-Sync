@@ -60,7 +60,8 @@ Use Windows Settings, Apps. What you typed stays in `%APPDATA%\TimexDataLink`; d
 - The data for every watch is identical, byte for byte, to what the
   [timex_datalink_client](https://github.com/synthead/timex_datalink_client) library produces.
 - Sending the time and an alarm through a real Pico: every byte arrived and was echoed back correctly.
-- **Not tested: reception by a real watch**, and the fit of a printed enclosure.
+- A melody made in Play Tunes was sent to a real watch, and it played.
+- **Not tested:** the fit of a printed enclosure.
 
 ## Play Tunes
 ![Play Tunes](docs/images/app/play-tunes.png)
