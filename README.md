@@ -42,7 +42,7 @@ If your Pico already has it, skip this step.
 
 This replaces whatever was on the Pico. It only has to be done once.
 A Pico **W** needs an external LED (GPIO 18, with a resistor to GND), because its own LED is wired differently.
-On any Pico, such an LED is also brighter: see [the enclosure with a 3 mm LED](enclosure/README.md#assembly-with-a-3-mm-led).
+On any Pico, such an LED is also brighter.
 
 ### 3. First start
 The setup wizard asks which watch you have and finds the Pico by itself. **Test Adapter** checks the connection.
@@ -102,7 +102,7 @@ Use Windows Settings, Apps. What you typed stays in `%APPDATA%\TimexDataLink`; d
   the Windows app.
 - CRT sending was compared with the original software's own CRT program, running in an emulator: the same bytes, lines and pauses.
   On flat screens, the right lines appear, each for exactly one refresh.
-- **Not tested:** CRT sending with a real CRT and watch, the web version with a real watch, or in other browsers, and the fit of a printed enclosure.
+- **Not tested:** CRT sending with a real CRT and watch, the web version with a real watch, or in other browsers.
 
 ## Play Tunes
 ![Play Tunes](docs/images/app/play-tunes.png)
@@ -112,10 +112,8 @@ The melody creator offers exactly those, and shows how much of the watch's memor
 Details: [docs/play-tunes.md](docs/play-tunes.md).
 
 ## Enclosure
-<img src="docs/images/enclosure-led.png" width="400"> <img src="docs/images/enclosure.png" width="400">
-
-A snap-together case with two kinds of lid: one for a brighter 3 mm LED that you solder on, and one with a light pipe for
-the Pico's own LED. Print files and instructions: [enclosure](enclosure/README.md).
+[Shilbo's docking station](https://github.com/Shilbo/Datalink/) is a 3D-printed stand, made for the Data Link 150s, that holds the watch
+in front of a Raspberry Pi Pico. It has been printed and tested. The files and instructions are on that page.
 
 ## Build it yourself
 Install the [.NET 10 SDK](https://dotnet.microsoft.com/download) and [Git](https://git-scm.com), then:
@@ -135,7 +133,7 @@ To also test a connected Pico, set `$env:DATALINK_PORT = "COM7"` (your port) bef
 | `src/Datalink.App` | The Windows app. `Retro.cs` holds the Windows 95 look, the `…Forms.cs` files the windows. |
 | `web` | The [web version](web/README.md). It uses the folders above and `assets`. |
 | `tests` | Automatic tests for the first two. |
-| `enclosure` | Print files and the OpenSCAD design. |
+| `enclosure` | An enclosure design that was never printed or tested. |
 | `assets` | `timex`: original artwork, sounds and WristApps. `app`: own artwork. |
 | `docs` | Tune research and pictures. |
 | `tools` | Scripts that take screenshots and make the protocol test data, and a backup of the Pico firmware. |

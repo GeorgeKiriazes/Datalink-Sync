@@ -1,5 +1,8 @@
 # Enclosure
 
+> **Not tested:** this design was only checked on the computer. It has never been printed, and its LED wiring has never been built.
+> For one that has been tested, see [Shilbo's docking station](https://github.com/Shilbo/Datalink/).
+
 For a Raspberry Pi Pico. It snaps together without screws. Print one base and one lid:
 
 | With a separate 3 mm LED (brighter, needs soldering) | With the Pico's own LED (no soldering) |
