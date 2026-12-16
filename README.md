@@ -111,7 +111,7 @@ To also test a connected Pico, set `$env:DATALINK_PORT = "COM7"` (your port) bef
 | `enclosure` | Print files and the OpenSCAD design. |
 | `assets` | `timex`: original artwork, sounds and WristApps. `app`: own artwork. |
 | `docs` | Tune research and pictures. |
-| `tools` | Scripts that take screenshots and make the protocol test data. |
+| `tools` | Scripts that take screenshots and make the protocol test data, and a backup of the Pico firmware. |
 | `installer` | The installer script. |
 
 A release is made by pushing a tag such as `v1.0.1`; [the workflow](.github/workflows/release.yml) builds, tests and
@@ -134,6 +134,7 @@ This project would not exist without these:
 Protocol: [timex_datalink_client](https://github.com/synthead/timex_datalink_client) (MIT). The full text is in
 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). The Pico firmware is not part of this project: it comes from
 [DIY_Datalink_Adapter](https://github.com/famiclone6502/DIY_Datalink_Adapter), under its own license (BSD-3-Clause).
+An unchanged copy is kept in [`tools/pico-firmware-backup`](tools/pico-firmware-backup) in case that page ever disappears.
 
 This project's own code, enclosure and documentation are under the [MIT license](LICENSE.txt). The original artwork, sounds
 and WristApps in `assets/timex` are not: they belong to their respective owners. Timex, Data Link and Indiglo are
