@@ -26,5 +26,6 @@
     <EmbeddedResource Include="../src/Datalink.App/Help/*.txt" LogicalName="help/%(Filename)" />
     <EmbeddedResource Include="Help/*.txt" LogicalName="webhelp/%(Filename)" />
     <Content Include="../assets/timex/art/*.png;../assets/app/icon-tunes.png;../assets/app/app.ico" Link="wwwroot/art/%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../THIRD-PARTY-NOTICES.txt" Link="wwwroot/THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

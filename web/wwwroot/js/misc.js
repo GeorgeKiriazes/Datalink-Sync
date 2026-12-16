@@ -26,7 +26,7 @@ export function about() {
   win.label("Original software jointly developed by\nTimex Corporation and Microsoft Corporation", 16, 66, 428, 30, "center");
   win.line(16, 106, 428);
   win.label("Not made or endorsed by Timex or Microsoft. The watch protocol comes from timex_datalink_client (MIT license). " +
-    "The Pico firmware is a separate project, DIY_Datalink_Adapter by famiclone6502. See the notices in this project's GitHub repository.", 16, 119, 310, 84, "wrap plain");
+    "The Pico firmware is a separate project, DIY_Datalink_Adapter by famiclone6502. See Licenses, below this window.", 16, 119, 310, 84, "wrap plain");
   win.default(win.btn("&OK", 346, 141, () => win.close(), 98));
   win.btn("&System Info...", 346, 173, systemInfo, 98);
   return win.show();

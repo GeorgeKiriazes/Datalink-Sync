@@ -4,7 +4,7 @@ name: Publish web version
 on:
   push:
     branches: [main]
-    paths: ["web/**", "src/**", "assets/**", ".github/workflows/web.yml"]
+    paths: ["web/**", "src/**", "assets/**", "THIRD-PARTY-NOTICES.txt", ".github/workflows/web.yml"]
   workflow_dispatch:
 permissions:
   contents: read
