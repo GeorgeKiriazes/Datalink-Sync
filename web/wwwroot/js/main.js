@@ -17,6 +17,14 @@ function fit() {
   document.documentElement.style.setProperty("--pictures", Number.isInteger(zoom * ratio) ? "pixelated" : "auto");
 }
 
+/** Phones lay the page out so wide that the largest window fits, also when held sideways, and scale it to the screen. */
+let width;
+function fitPhone() {
+  if (innerWidth === width) return;  // only the height changed, by the keyboard or the browser's toolbar
+  document.querySelector("meta[name=viewport]").content = `width=${Math.ceil(Math.max(Width + 16, (Height + 16) * innerWidth / innerHeight))}`;
+  width = innerWidth;
+}
+
 function mainWindow() {
   const win = new Win("Timex Data Link", 636, 382);
   win.closeButton.remove();
@@ -103,8 +111,9 @@ function watchFace() {
   return face;
 }
 
+fitPhone();
 fit();
-addEventListener("resize", fit);
+addEventListener("resize", () => { fitPhone(); fit(); });
 onHelp(help);
 const desktop = document.getElementById("desktop");
 try {

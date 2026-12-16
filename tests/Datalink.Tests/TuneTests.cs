@@ -92,14 +92,14 @@ public class TuneTests
         var packets = PacketBuilder.Build(WatchModel.Datalink150, data);
         double last = 0;
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        using var link = new AdapterLink(port);
+        using var link = new AdapterLink("", port);
         await link.PrepareAsync(default);
         var expected = watch.Elapsed + link.ClockDelay(packets);
         TimeSpan? clockSent = null;
         await link.SendAsync(packets, new Progress<SendProgress>(p => { last = p.Fraction; if (p.Step.StartsWith("Alarm")) clockSent ??= watch.Elapsed; }), default);
         Console.WriteLine($"Clock expected at {expected.TotalSeconds:0.0} s, alarm began at {clockSent?.TotalSeconds:0.0} s");
         Console.WriteLine($"Sent {packets.Sum(p => p.Bytes.Length)} bytes in {watch.Elapsed.TotalSeconds:0.0} s, every byte echoed");
-        Assert.Contains(port, AdapterLink.PicoPorts());
+        Assert.Equal(port, link.PortName);
         await Task.Delay(100);
         Assert.Equal(1, last);
     }

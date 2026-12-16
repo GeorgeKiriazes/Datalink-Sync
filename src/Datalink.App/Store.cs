@@ -6,22 +6,23 @@ using Datalink.Core.Tunes;
 namespace Datalink.App;
 
 /// <summary>How data gets to the watch.</summary>
-enum OutputType { Adapter, Monitor, Simulated }
+enum OutputType { Adapter, Monitor }
 
 /// <summary>Everything the user has entered. Saved as readable JSON in the user's AppData folder.</summary>
 sealed class Store
 {
     public WatchModel? Device { get; set; }
     public bool UseAdapter { get; set; }
-    public bool UseMonitor { get; set; }             // neither: simulated sync
+    public bool UseMonitor { get; set; }             // version 1.1 reads this
     [JsonIgnore] public OutputType Output
     {
-        get => UseAdapter ? OutputType.Adapter : UseMonitor ? OutputType.Monitor : OutputType.Simulated;
+        get => UseAdapter ? OutputType.Adapter : OutputType.Monitor;
         set => (UseAdapter, UseMonitor) = (value == OutputType.Adapter, value == OutputType.Monitor);
     }
-    public static string NameOf(OutputType output) => output switch { OutputType.Adapter => "Timex Notebook Adapter", OutputType.Monitor => "CRT Monitor", _ => "Simulated Sync" };
+    public static string NameOf(OutputType output) => output == OutputType.Adapter ? "Timex Notebook Adapter" : "CRT Monitor";
     public int LineSpacing { get; set; }             // CRT monitor: correction in percent
     public string Port { get; set; } = "";           // empty: find the adapter automatically
+    public string LastPort { get; set; } = "";       // where it was found
     public bool ShowTutorial { get; set; } = true;
 
     public List<AppointmentRow> Appointments { get; set; } = [];
@@ -81,6 +82,8 @@ sealed class Store
             File.Copy(FilePath, FilePath + ".damaged", true);
             store = new();
         }
+        // Older versions could simulate sending. That is now a CRT monitor, whose tutorial warns that the screen will flicker.
+        if (store is { Device: not null, UseAdapter: false, UseMonitor: false }) (store.Output, store.ShowTutorial) = (OutputType.Monitor, true);
         for (int i = store.Alarms.Count; i < 10; i++) store.Alarms.Add(new() { Message = $"ALARM #{i + 1}" });
         return store;
     }

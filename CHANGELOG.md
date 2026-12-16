@@ -1,5 +1,31 @@
 # Release notes
 
+## 1.2.0
+Finds any adapter by itself, and the web version now fits on phones.
+
+**Rather not install anything?** Use the web version in your browser: https://georgekiriazes.github.io/Datalink-Sync/
+
+**New**
+- **Every adapter is found automatically**, not only a Pico: an Arduino or Pro Micro with adapter firmware and an original Timex adapter too. The app asks each COM port and remembers the one that answered. In the web version, the browser's list now also shows Arduino and SparkFun boards, and the page finds the adapter among the devices you have allowed.
+- **Preview** in the Send window, with CRT Monitor chosen, lists everything that would be sent, without sending or flashing anything.
+
+**Changed**
+- **Simulated Sync is gone** as a separate output. If you used it, the app now has CRT Monitor chosen and shows the tutorial first, because sending that way makes the whole screen flicker.
+- The CRT monitor's **Test** button is now called **Calibrate**.
+
+**Fixed**
+- Web version: on phones, text ran out of its boxes.
+
+**Warning:** while sending with a CRT monitor, the whole screen flickers. Do not use it if flickering light can cause you seizures.
+
+**Not tested yet**
+- CRT sending with a real CRT and watch. If you try it, please [tell us](https://github.com/GeorgeKiriazes/Datalink-Sync/issues) whether it worked. Flat screens (LCD, OLED, laptops) cannot send.
+- An original Timex adapter, and an Arduino Uno.
+
+**Which file?** Most people need `Datalink-Sync-1.2.0-Setup.exe`. The `-portable.zip` is the same app without an installer. What you typed in an older version is kept.
+
+**A Pico also needs its firmware**, made by famiclone6502. Download it from [DIY_Datalink_Adapter](https://github.com/famiclone6502/DIY_Datalink_Adapter/releases/latest). If your Pico already has it, you're set. The [README](https://github.com/GeorgeKiriazes/Datalink-Sync#readme) has step-by-step instructions.
+
 ## 1.1.0
 Adds sending with a CRT monitor, the way the original software did it in the 1990s, and a web version.
 

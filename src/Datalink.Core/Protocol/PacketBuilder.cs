@@ -2,7 +2,7 @@ using static Datalink.Core.Protocol.WatchEncoding;
 
 namespace Datalink.Core.Protocol;
 
-/// <summary>One packet and a plain-language description of it, shown by the simulated sync.</summary>
+/// <summary>One packet and a plain-language description of it, shown by Preview and Details.</summary>
 public sealed record Packet(string Description, byte[] Bytes);
 
 /// <summary>
@@ -11,6 +11,12 @@ public sealed record Packet(string Description, byte[] Bytes);
 /// </summary>
 public static class PacketBuilder
 {
+    /// <summary>A readable list of every packet with its bytes.</summary>
+    public static string Describe(IEnumerable<Packet> packets) => string.Join(Environment.NewLine + Environment.NewLine,
+        packets.Select((p, i) => $"{i + 1}. {p.Description} ({p.Bytes.Length} bytes)" +
+            string.Concat(p.Bytes.Take(80).Chunk(20).Select(line => Environment.NewLine + "   " + string.Join(" ", line.Select(b => b.ToString("X2"))))) +
+            (p.Bytes.Length > 80 ? " ..." : "")));
+
     public static List<Packet> Build(WatchModel model, WatchData data)
     {
         Validate(model, data);

@@ -229,7 +229,6 @@ public class AppTests : IDisposable
     public void OutputTypeIsSavedSoThatOlderVersionsCanReadIt()
     {
         var store = Store.Load();
-        Assert.Equal(OutputType.Simulated, store.Output);
         store.Output = OutputType.Monitor;
         store.Save();
         store = Store.Load();
@@ -238,6 +237,37 @@ public class AppTests : IDisposable
         store.Output = OutputType.Adapter;
         Assert.False(store.UseMonitor);
     }
+
+    [Fact]
+    public void SimulatedSyncOfOlderVersionsBecomesCrtMonitorWithItsWarning()
+    {
+        var store = Store.Load();
+        (store.Device, store.ShowTutorial) = (WatchModel.Datalink150, false);
+        (store.UseAdapter, store.UseMonitor) = (false, false);
+        store.Save();
+        store = Store.Load();
+        Assert.Equal(OutputType.Monitor, store.Output);
+        Assert.True(store.ShowTutorial);
+        store.ShowTutorial = false;
+        store.Save();
+        Assert.False(Store.Load().ShowTutorial);  // only once
+    }
+
+    [Fact]
+    public void OutputPageOffersTheAdapterAndCalibratesTheCrt() => OnUiThread(() =>
+    {
+        var store = Store.Load();
+        (store.Device, store.Output) = (WatchModel.Datalink150, OutputType.Monitor);
+        using var form = new WizardForm(store);
+        form.Show();
+        for (int i = 0; i < 2; i++) Find<Button>(form, "Next >").PerformClick();
+        Assert.True(All(form).OfType<Button>().Single(b => b.Text == "C&alibrate").Visible);
+        var letters = All(form).OfType<Button>().Where(b => b.Visible && b.Text.Contains('&')).Select(b => char.ToLower(b.Text[b.Text.IndexOf('&') + 1])).ToList();
+        Assert.Equal(letters.Count, letters.Distinct().Count());
+        var picks = All(form).OfType<Panel>().Single(p => p.Width == 222);
+        typeof(Control).GetMethod("OnMouseClick", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(picks, [new MouseEventArgs(MouseButtons.Left, 1, 20, 100, 0)]);
+        Assert.True(All(form).OfType<Button>().Single(b => b.Text == "&Test Adapter").Visible);
+    });
 
     /// <summary>Runs only when DATALINK_SCREEN is set, as it needs a graphics driver. Uses a small, dark part of the screen.</summary>
     [Fact]
@@ -261,12 +291,12 @@ public class AppTests : IDisposable
     [Fact]
     public void AppSendsThroughARealAdapter()
     {
-        if (Environment.GetEnvironmentVariable("DATALINK_PORT") is null) return;
+        if (Environment.GetEnvironmentVariable("DATALINK_PORT") is not { } port) return;
         OnUiThread(() =>
         {
             SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
             var store = Store.Load();
-            (store.Device, store.UseAdapter, store.SendTime) = (WatchModel.Datalink150, true, true);  // port found automatically
+            (store.Device, store.UseAdapter, store.SendTime, store.LastPort) = (WatchModel.Datalink150, true, true, port);
             using var form = new TransmitForm(store, now => PacketBuilder.Build(store.Model, store.ToWatchData(now)));
             var end = DateTime.Now.AddSeconds(60);
             var timer = new System.Windows.Forms.Timer { Interval = 200, Enabled = true };
@@ -278,6 +308,7 @@ public class AppTests : IDisposable
             };
             form.ShowDialog();
             Assert.Contains("Transmission completed.", last);
+            Assert.Equal(port, store.LastPort);
         });
     }
 }

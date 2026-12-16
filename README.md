@@ -21,7 +21,7 @@ Pico and click **Connect**. What you type stays in your browser. Details: [web](
 ## Install
 
 You need a Windows 11 PC (64-bit), a Raspberry Pi Pico with a USB **data** cable (or a CRT monitor), and the watch.
-Without either you can still enter data and run a simulated sync.
+Without either you can still enter data and see what would be sent, with **Preview** in the Send window.
 
 ### 1. The app
 1. Open the [latest release](../../releases/latest) and download `Datalink-Sync-…-Setup.exe`. The `-portable.zip` needs no
@@ -45,7 +45,11 @@ A Pico **W** needs an external LED (GPIO 18, with a resistor to GND), because it
 On any Pico, such an LED is also brighter.
 
 ### 3. First start
-The setup wizard asks which watch you have and finds the Pico by itself. **Test Adapter** checks the connection.
+The setup wizard asks which watch you have and finds the adapter by itself. **Test Adapter** checks the connection.
+
+Any adapter that answers like the original works: a Pico, an Arduino with
+[DIY_Datalink_Adapter](https://github.com/famiclone6502/DIY_Datalink_Adapter), a Pro Micro with adapter firmware, or Timex's own. If it
+is not where it was last time, the app asks every COM port, by sending two characters. To prevent that, choose the port in the wizard.
 
 ### 4. Send something
 1. Open **Time Settings** and choose *Send new time and time zones*. Open **Alarms**, set one, and choose *Send all alarms*.
@@ -63,7 +67,7 @@ screens draw the whole picture at once instead of line by line, so the watch see
 2. After a moment of measuring the monitor, white lines appear. Hold the watch in front of the middle of the screen, 10 to 16
    inches (25 to 40 cm) away, until it beeps steadily. The data follows by itself. Enter stops it.
 
-If the watch does not beep, use **Test** in File, Advanced: it shows the lines until you press Enter, and the up and down arrow
+If the watch does not beep, use **Calibrate** in File, Advanced: it shows the lines until you press Enter, and the up and down arrow
 keys change their spacing. Refresh rates from 50 to 170 Hz work; the lines are spaced to match.
 
 The whole screen flickers while sending. **Do not use this if flickering light can cause you seizures.**
@@ -97,12 +101,14 @@ Use Windows Settings, Apps. What you typed stays in `%APPDATA%\TimexDataLink`; d
 - The data for every watch is identical, byte for byte, to what the
   [timex_datalink_client](https://github.com/synthead/timex_datalink_client) library produces.
 - Sending the time and an alarm through a real Pico: every byte arrived and was echoed back correctly.
+- The app finds both a Pico and an Arduino-type Pro Micro by itself, and every byte sent through either was echoed back correctly.
 - A melody made in Play Tunes was sent to a real watch, and it played.
 - The web version, in Chrome: every byte arrived at a real Pico and was echoed back correctly, with the same data and pauses as
   the Windows app.
 - CRT sending was compared with the original software's own CRT program, running in an emulator: the same bytes, lines and pauses.
   On flat screens, the right lines appear, each for exactly one refresh.
-- **Not tested:** CRT sending with a real CRT and watch, the web version with a real watch, or in other browsers.
+- **Not tested:** CRT sending with a real CRT and watch, the web version with a real watch, or in other browsers,
+  an original Timex adapter, or an Arduino Uno.
 
 ## Play Tunes
 ![Play Tunes](docs/images/app/play-tunes.png)
@@ -125,7 +131,8 @@ dotnet run --project src/Datalink.App    # start the app
 dotnet test                              # run all tests
 ```
 
-To also test a connected Pico, set `$env:DATALINK_PORT = "COM7"` (your port) before `dotnet test`.
+To also test a connected adapter, set `$env:DATALINK_PORT = "COM7"` (your port) and run `dotnet test -m:1`, so that the tests do not
+use it at the same time.
 
 | Folder | Contents |
 |---|---|

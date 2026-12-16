@@ -21,7 +21,7 @@ sealed class SendForm : RetroForm
         }
         catch (DatalinkException e) { Retro.Error(owner, e.Message); return; }
 
-        using (var form = new SendForm(store))
+        using (var form = new SendForm(store, Build))
             if (form.ShowDialog(owner) != DialogResult.OK) return;
         store.Save();
 
@@ -30,7 +30,7 @@ sealed class SendForm : RetroForm
                 if (tutorial.ShowDialog(owner) != DialogResult.OK) return;
 
         using var transmit = new TransmitForm(store, Build);
-        if (transmit.ShowDialog(owner) != DialogResult.OK || store.Output == OutputType.Simulated) return;
+        if (transmit.ShowDialog(owner) != DialogResult.OK ) return;
         if (gather(DateTime.Now).WristApp is { } code) { store.WristAppOnWatch = code.Length; store.Save(); }
     }
 
@@ -39,14 +39,19 @@ sealed class SendForm : RetroForm
 
     public static string ReadyArt(Store store) => store.Model switch { WatchModel.Datalink150 => "ready-150", WatchModel.Datalink150s => "ready-150s", _ => "ready-70" };
 
-    SendForm(Store store) : base("Timex Data Link Send Data", 276, 250)
+    SendForm(Store store, Func<DateTime, List<Packet>> build) : base("Timex Data Link Send Data", 276, 250)
     {
         Picture(ReadyArt(store), 21, 18);
         Label("This EXACT message must appear on the device before continuing.", 141, 24, 125, 65, font: Retro.Plain, format: Retro.Wrap);
         var frame = Frame("", 11, 102, 255, 62, bold: false);
         Label("Send Using:", 26, 128, 68, 16, frame, Retro.Plain);
-        var mode = Combo(95, 125, 161, ["Timex Notebook Adapter", "CRT Monitor", "Simulated Sync"], (int)store.Output, frame, bold: false);
+        var mode = Combo(95, 125, 161, [.. Enum.GetValues<OutputType>().Select(Store.NameOf)], (int)store.Output, frame, bold: false);
         var tutorial = Check("Show Tutorial", 18, 180, 200, on: store.ShowTutorial, bold: false);
+        // Shows the data without a CRT and without any flashing.
+        var preview = Btn("&Preview...", 191, 177, () => new PacketsForm(build(DateTime.Now)).ShowDialog(this), 75, 23, bold: false);
+        void ShowPreview() => preview.Visible = mode.SelectedIndex == (int)OutputType.Monitor;
+        mode.SelectedIndexChanged += (_, _) => ShowPreview();
+        ShowPreview();
         AcceptButton = Btn("Send", 11, 213, () =>
         {
             store.Output = (OutputType)mode.SelectedIndex;
@@ -58,7 +63,7 @@ sealed class SendForm : RetroForm
     }
 }
 
-/// <summary>Sends the data and shows progress. The simulated sync ends with a list of everything that would be sent.</summary>
+/// <summary>Sends the data and shows progress.</summary>
 sealed class TransmitForm : RetroForm
 {
     readonly Store store;
@@ -72,7 +77,7 @@ sealed class TransmitForm : RetroForm
     protected override string HelpTopic => "Sending Data";
 
     public TransmitForm(Store store, Func<DateTime, List<Packet>> build)
-        : base(Store.NameOf(store.Output) + (store.Output == OutputType.Simulated ? "" : " Transmission"), 352, 176)
+        : base(Store.NameOf(store.Output) + " Transmission", 352, 176)
     {
         (this.store, this.build) = (store, build);
         status = Label("", 16, 18, 320, 32, format: Retro.Center | Retro.Wrap);
@@ -99,13 +104,9 @@ sealed class TransmitForm : RetroForm
         {
             status.Text = store.Output == OutputType.Adapter ? "Looking for the Timex Notebook Adapter..." : "Preparing";
             detail.Text = "";
-            using IWatchLink link = store.Output switch
-            {
-                OutputType.Adapter => new AdapterLink(FindPort(store)),
-                OutputType.Monitor => new ScreenLink(Handle, store.LineSpacing),
-                _ => new SimulatedLink(),
-            };
+            using IWatchLink link = store.Output == OutputType.Adapter ? new AdapterLink(store.Port, store.LastPort) : new ScreenLink(Handle, store.LineSpacing);
             await link.PrepareAsync(stop.Token);
+            if (link is AdapterLink adapter && adapter.PortName != store.LastPort) { store.LastPort = adapter.PortName; store.Save(); }
 
             // The clock is read now and set ahead by the time that passes until the watch receives it.
             packets = build(DateTime.Now);
@@ -123,8 +124,7 @@ sealed class TransmitForm : RetroForm
             gauge.Fill = 1;
             gauge.Text = "100%";
             status.Text = "Transmission completed.";
-            detail.Text = problem ?? (store.Output != OutputType.Simulated ? "The watch should show COMM DONE, DATA OK.\nIf it shows an error, click Retry."
-                : "Nothing was sent. Click Details to see what your watch would have received.");
+            detail.Text = problem ?? "The watch should show COMM DONE, DATA OK.\nIf it shows an error, click Retry.";
             DialogResult = DialogResult.None;
         }
         retry.Enabled = true;
@@ -143,10 +143,6 @@ sealed class TransmitForm : RetroForm
         gauge.Text = $"{p.Fraction:0%}";
     }
 
-    /// <summary>The port chosen in the setup wizard, or else the Pico found by its USB ID.</summary>
-    static string FindPort(Store store) => store.Port != "" ? store.Port : AdapterLink.PicoPorts().FirstOrDefault()
-        ?? throw new DatalinkException("Timex Notebook Adapter not found.\nPlease check connection to PC.");
-
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         if (busy) { stop.Cancel(); e.Cancel = true; }  // stays open to show that it stopped
@@ -161,7 +157,7 @@ sealed class PacketsForm : RetroForm
     public PacketsForm(List<Packet> packets) : base("Data for the Watch", 600, 420)
     {
         Label($"{packets.Count} packets, {packets.Sum(p => p.Bytes.Length)} bytes", 16, 14, 400);
-        string text = SimulatedLink.Describe(packets);
+        string text = PacketBuilder.Describe(packets);
         var box = Put(Retro.Use(new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.White, Text = text }, Retro.Fixed), 16, 34, 568, 336);
         box.Select(0, 0);
         Btn("&Copy", 216, 382, () => Clipboard.SetText(text), 80);

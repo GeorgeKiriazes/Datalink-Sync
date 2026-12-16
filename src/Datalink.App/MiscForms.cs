@@ -26,14 +26,14 @@ sealed class SystemInfoForm : RetroForm
 {
     public SystemInfoForm(Store store) : base("Timex Data Link System Information", 441, 230)
     {
-        string[] ports = Core.Transport.AdapterLink.PortNames(), pico = Core.Transport.AdapterLink.PicoPorts();
+        string[] ports = Core.Transport.AdapterLink.PortNames(), likely = Core.Transport.AdapterLink.LikelyPorts(store.LastPort);
         (string, string)[] rows =
         [
             ("Timex Data Link version:", Program.Version), ("Device type:", store.Can.Name),
             ("Output type:", Store.NameOf(store.Output)),
             ("Adapter port:", store.Port == "" ? "Automatic" : store.Port),
             ("Serial ports found:", ports.Length == 0 ? "None" : string.Join(", ", ports)),
-            ("Raspberry Pi Pico found on:", pico.Length == 0 ? "None" : string.Join(", ", pico)),
+            ("Adapter expected on:", likely.Length == 0 ? "None" : string.Join(", ", likely)),
             ("Microsoft Windows version:", Environment.OSVersion.Version.ToString()), (".NET version:", Environment.Version.ToString()),
             ("Sound themes:", Catalog.Themes.Count.ToString()), ("WristApps:", Catalog.WristApps.Count.ToString()),
         ];

@@ -9,7 +9,7 @@ namespace Datalink.Core.Transport;
 /// <param name="Fraction">0 to 1.</param>
 public sealed record SendProgress(double Fraction, string Step, string? Detail = null);
 
-/// <summary>Anything packets can be sent to: the real adapter or the simulation.</summary>
+/// <summary>Anything packets can be sent to: the adapter or a CRT monitor.</summary>
 public interface IWatchLink : IDisposable
 {
     /// <summary>Connects and checks that the adapter is there.</summary>
@@ -26,17 +26,56 @@ public interface IWatchLink : IDisposable
 /// the adapter echoes the byte back. The echo is checked, so a loose cable is noticed at once. The watch itself cannot
 /// answer: whether it received the data is shown only on its own display.
 /// </summary>
-public sealed partial class AdapterLink(string portName) : IWatchLink
+/// <param name="portName">Empty: find the adapter automatically.</param>
+/// <param name="lastPort">Where it was found last time, tried first.</param>
+public sealed partial class AdapterLink(string portName = "", string lastPort = "") : IWatchLink
 {
     // The same pauses the Ruby library uses; the watch needs them to keep up.
     static readonly TimeSpan ByteTime = TimeSpan.FromMilliseconds(25), PacketTime = TimeSpan.FromMilliseconds(250);
+    // A port that has not answered by then is not an adapter. Some Bluetooth ports take much longer just to open.
+    static readonly TimeSpan CheckTime = TimeSpan.FromSeconds(5);
     SerialPort? port;
+
+    /// <summary>The port the adapter answered on.</summary>
+    public string PortName => port?.PortName ?? "";
 
     public async Task PrepareAsync(CancellationToken cancel)
     {
-        port = Open(portName);
-        if (!await AnswersAsync(port, cancel)) throw new DatalinkException("Timex Notebook Adapter not found.\nPlease check connection to PC.");
+        string[] all = PortNames(), likely = portName != "" ? [portName] : LikelyPorts(lastPort);
+        DatalinkException? problem = null;
+        // Other devices are only asked if the adapter is not where it is expected.
+        foreach (var names in new[] { likely, portName != "" ? [] : all.Except(likely).ToArray() })
+        {
+            var time = Stopwatch.StartNew();
+            var checks = names.Select(n => CheckAsync(n, cancel)).ToList();  // all at once: each takes over two seconds
+            foreach (var check in checks)
+            {
+                try
+                {
+                    var answering = await check.WaitAsync(CheckTime > time.Elapsed ? CheckTime - time.Elapsed : TimeSpan.Zero, cancel);
+                    if (port == null) port = answering; else answering?.Dispose();
+                }
+                catch (DatalinkException e) { if (names == likely) problem ??= e; }
+                catch (Exception e) when (e is TimeoutException or OperationCanceledException)
+                {
+                    _ = check.ContinueWith(late => { if (late.IsCompletedSuccessfully) late.Result?.Dispose(); }, TaskScheduler.Default);
+                }
+            }
+            cancel.ThrowIfCancellationRequested();
+            if (port != null) return;
+        }
+        throw problem ?? new DatalinkException("Timex Notebook Adapter not found.\nPlease check connection to PC.");
     }
+
+    /// <summary>The open port if an adapter answers on it, otherwise null.</summary>
+    static Task<SerialPort?> CheckAsync(string name, CancellationToken cancel) => Task.Run(async () =>
+    {
+        var port = Open(name);
+        try { if (await AnswersAsync(port, cancel)) return port; }
+        catch { port.Dispose(); throw; }
+        port.Dispose();
+        return null;
+    }, cancel);
 
     public TimeSpan ClockDelay(IReadOnlyList<Packet> packets)
     {
@@ -106,13 +145,6 @@ public sealed partial class AdapterLink(string portName) : IWatchLink
         }
     }
 
-    /// <summary>True if a Notebook Adapter (or emulator) answers on this port.</summary>
-    public static async Task<bool> IsAdapterAsync(string portName, CancellationToken cancel = default)
-    {
-        try { using var port = Open(portName); return await AnswersAsync(port, cancel); }
-        catch (DatalinkException) { return false; }
-    }
-
     // The original's check: 'x' is echoed, then '?' is echoed and followed by the adapter's identity.
     static async Task<bool> AnswersAsync(SerialPort port, CancellationToken cancel)
     {
@@ -133,7 +165,10 @@ public sealed partial class AdapterLink(string portName) : IWatchLink
 
     public static string[] PortNames() => [.. SerialPort.GetPortNames().Distinct().OrderBy(n => n.Length).ThenBy(n => n)];
 
-    /// <summary>Ports that belong to a Raspberry Pi Pico, found by its USB ID without sending anything.</summary>
+    /// <summary>Where an adapter is expected, without sending anything: the port that worked last time, then any Pico.</summary>
+    public static string[] LikelyPorts(string lastPort) => [.. PortNames().Where(n => n == lastPort).Union(PicoPorts())];
+
+    /// <summary>Ports that belong to a Raspberry Pi Pico, found by its USB ID.</summary>
     public static string[] PicoPorts()
     {
         if (!OperatingSystem.IsWindows()) return [];
@@ -150,30 +185,4 @@ public sealed partial class AdapterLink(string portName) : IWatchLink
         }
         return [.. PortNames().Intersect(found)];
     }
-}
-
-/// <summary>Sends nothing: goes through the packets quickly and reports what would have been sent.</summary>
-public sealed class SimulatedLink : IWatchLink
-{
-    public Task PrepareAsync(CancellationToken cancel) => Task.CompletedTask;
-    public TimeSpan ClockDelay(IReadOnlyList<Packet> packets) => TimeSpan.Zero;
-    public void Dispose() { }
-
-    public async Task SendAsync(IReadOnlyList<Packet> packets, IProgress<SendProgress>? progress, CancellationToken cancel)
-    {
-        int total = packets.Sum(p => p.Bytes.Length), sent = 0;
-        foreach (var packet in packets)
-        {
-            progress?.Report(new((double)sent / total, packet.Description));
-            await Task.Delay(Math.Clamp(1500 / packets.Count, 20, 150), cancel);
-            sent += packet.Bytes.Length;
-        }
-        progress?.Report(new(1, "Done"));
-    }
-
-    /// <summary>A readable list of every packet with its bytes.</summary>
-    public static string Describe(IEnumerable<Packet> packets) => string.Join(Environment.NewLine + Environment.NewLine,
-        packets.Select((p, i) => $"{i + 1}. {p.Description} ({p.Bytes.Length} bytes)" +
-            string.Concat(p.Bytes.Take(80).Chunk(20).Select(line => Environment.NewLine + "   " + string.Join(" ", line.Select(b => b.ToString("X2"))))) +
-            (p.Bytes.Length > 80 ? " ..." : "")));
 }

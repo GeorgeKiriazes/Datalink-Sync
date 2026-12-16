@@ -54,8 +54,7 @@ static class Screenshots
         store.Device = WatchModel.Datalink150;
         Pages("setup", new WizardForm(store), "&Next >", 4);  // with a CRT monitor
 
-        // Modal windows: photographed by a timer while the real sending sequence runs (simulated).
-        store.Output = OutputType.Simulated;
+        // Modal windows: photographed by a timer. Nothing is sent.
         using var main = new MainForm(store);
         main.Show();
         Application.DoEvents();
@@ -66,18 +65,15 @@ static class Screenshots
             var top = Application.OpenForms.Cast<Form>().Last();
             if (top == main) return;
             n++;
-            if (n == 1) { Save("send", top); store.ShowTutorial = false; Uncheck(top); Press(top, "Send"); }
-            else if (n == 3) Save("sending", top);
-            else if (n == 9) { Save("sent", top); timer.Interval = 900; Press(top, "&Details..."); }
-            else if (n == 10) { Save("packets", top); Press(top, "&OK"); }
-            else if (n >= 12) { timer.Stop(); Press(top, "&OK"); }
+            if (n == 1) { Save("send", top); Press(top, "&Preview..."); }
+            else if (n == 3) { Save("packets", top); Press(top, "&OK"); }
+            else if (n >= 5) { timer.Stop(); Press(top, "Cancel"); }
         };
         SendForm.Run(main, store, store.ToWatchData);
     }
 
     static IEnumerable<Control> All(Control c) => c.Controls.Cast<Control>().SelectMany(x => All(x).Prepend(x));
     static void Press(Form f, string text) => f.BeginInvoke(() => All(f).OfType<Button>().FirstOrDefault(b => b.Text == text)?.PerformClick());
-    static void Uncheck(Form f) { foreach (var c in All(f).OfType<CheckBox>()) c.Checked = false; }
 
     static void Shot(string name, Form form) { using (form) { form.Show(); Settle(); Save(name, form); form.Hide(); } }
 

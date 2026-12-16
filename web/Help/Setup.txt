@@ -4,20 +4,20 @@ SELECT DEVICE TYPE
 Put the watch in COMM MODE and click the picture that looks exactly like its display. COMM READY without a number is a Data Link 50 or 70, V2.0 is a 150 and V2.1 is a 150s. Click Other Devices for anything else.
 
 SELECT OUTPUT TYPE
-Choose CRT Monitor, the Notebook Adapter (or Pico), or Simulated Sync to only see what would be sent.
+Choose the CRT Monitor, or the Notebook Adapter (also for a Pico or Arduino in its place).
 
 CRT MONITOR
 Lines flash on the monitor and the watch's sensor reads them, as in the 1990s. This needs a real CRT with a glass tube. Flat screens (LCD, OLED, laptops) cannot do it. This way of sending has not been tested with a real CRT yet.
 Open this page on the CRT. The page measures how often the monitor refreshes; 50 to 170 times a second will do.
-Click Test to fill the screen with the synchronizing lines. Hold the watch, showing COMM READY, 10 to 16 inches (25 to 40 cm) from the middle. If it does not beep, change the line spacing with the up and down arrow keys. Press Enter when it beeps, or Esc to cancel.
+Click Calibrate to fill the screen with the synchronizing lines. Hold the watch, showing COMM READY, 10 to 16 inches (25 to 40 cm) from the middle. If it does not beep, change the line spacing with the up and down arrow keys. Press Enter when it beeps, or Esc to cancel.
 Browsers cannot always keep the exact timing this needs. If the watch reports errors, close other programs and tabs, or use the Windows app.
 
 CHOOSE ADAPTER
-A web page may only use a USB device that you have allowed. Click Choose Adapter, pick the Pico from the browser's list and click Connect. The browser remembers it. Click Test Adapter to check that it answers.
-For an original Timex adapter or an Arduino, tick "Show all ports" first.
+A web page may only use a USB device that you have allowed. Click Choose Adapter, pick the Pico or Arduino from the browser's list and click Connect. The browser remembers it, and the page finds the adapter among the devices you have allowed. Click Test Adapter to check that it answers.
+For an original Timex adapter, or a board that is not in the list, tick "Show all ports" first.
 
-IF THE PICO IS NOT IN THE LIST
+IF THE ADAPTER IS NOT IN THE LIST
 - Use Chrome or Edge, or Firefox 151 or newer, on a computer. Safari, iPhones and iPads cannot do this.
 - Use a USB cable that carries data. Some cables only charge.
-- Check that the firmware is on the Pico (see the links below the window).
+- Check that the adapter firmware is on the Pico or Arduino (see the links below the window).
 - Close the Windows app and other tabs or programs that may be using the port.

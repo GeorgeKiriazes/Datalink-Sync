@@ -170,16 +170,13 @@ namespace Datalink.Web
             var now = DateTime.Now;
             var data = Gather(now);
             var packets = PacketBuilder.Build(store.Model, data);
-            if (output != OutputType.Simulated)
-            {
-                using var link = new AdapterLink("");
-                var delay = output == OutputType.Adapter ? link.ClockDelay(packets) : ScreenFrames.ClockDelay(packets, screen);
-                packets = PacketBuilder.Build(store.Model, Gather(DateTime.Now + delay));
-            }
+            using var link = new AdapterLink();
+            var delay = output == OutputType.Adapter ? link.ClockDelay(packets) : ScreenFrames.ClockDelay(packets, screen);
+            packets = PacketBuilder.Build(store.Model, Gather(DateTime.Now + delay));
             return new
             {
                 packets = packets.Select(p => new { description = p.Description, bytes = p.Bytes.Select(b => (int)b) }),
-                text = SimulatedLink.Describe(packets),
+                text = PacketBuilder.Describe(packets),
                 frames = output == OutputType.Monitor ? ScreenFrames.From(packets, screen).Select(f => ScreenFrames.Lines(f, height, screen)) : null,
                 lineHeight = ScreenFrames.LineHeight(height),
                 empty = packets.Count <= 3,  // only sync, start and end

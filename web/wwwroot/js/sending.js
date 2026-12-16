@@ -1,7 +1,7 @@
 // Send to Watch: the COMM READY window, the tutorial and the transmission. See SendForms.cs.
 import { art, ask, el, error, info, Win } from "./ui.js";
 import { call, model, output, outputName, play, save, setOutput, stop, store } from "./core.js";
-import { known, Stopped, withAdapter } from "./adapter.js";
+import { Stopped, withAdapter } from "./adapter.js";
 import { sendOnScreen } from "./screen.js";
 import { connect } from "./settings.js";
 import { help } from "./misc.js";
@@ -9,15 +9,15 @@ import { help } from "./misc.js";
 /** The whole sending sequence. @param sample sends one example of everything instead of the user's data */
 export async function send(sample) {
   let plan;
-  try { plan = call("build", store, sample, "Simulated", 0, 60); } catch (e) { return error(e.message); }
+  try { plan = call("build", store, sample, "Adapter", 0, 60); } catch (e) { return error(e.message); }
   if (plan.empty) return info("No data to send.");
   if (plan.mayOverwriteWristApp && !await ask("The WristApp already in your watch and your sounds together need more memory than the watch has, " +
     "so the WristApp may stop working. You can send it again later with a shorter tune.\n\nSend anyway?")) return;
 
-  if (!await ready()) return;
+  if (!await ready(plan)) return;
   save();
   if (store.ShowTutorial && !await tutorial(true)) return;
-  if (!await transmit(sample) || output() === "Simulated" || !plan.wristApp) return;
+  if (!await transmit(sample) || !plan.wristApp) return;
   store.WristAppOnWatch = plan.wristApp;
   save();
 }
@@ -29,7 +29,7 @@ const CrtWarning = "This needs a real CRT monitor. Flat screens cannot send.\n\n
 const readyArt = () => ({ Datalink150: "ready-150", Datalink150s: "ready-150s" })[model()] ?? "ready-70";
 
 /** "Timex Data Link Send Data": shows what the watch must display and how the data will be sent. */
-function ready() {
+function ready(plan) {
   const win = new Win("Timex Data Link Send Data", 276, 250, "Sending Data");
   win.picture(readyArt(), 21, 18);
   win.label("This EXACT message must appear on the device before continuing.", 141, 24, 125, 65, "wrap plain");
@@ -38,13 +38,18 @@ function ready() {
   const mode = win.combo(95, 125, 161, Object.values(outputName), Object.keys(outputName).indexOf(output()));
   mode.style.font = "var(--plain)";
   const show = win.check("Show Tutorial", 18, 180, 200, store.ShowTutorial);
+  // Shows the data without a CRT and without any flashing.
+  const preview = win.btn("&Preview...", 191, 177, () => packetList(plan), 75, 23, false);
+  const showPreview = () => preview.hidden = Object.keys(outputName)[mode.selectedIndex] !== "Monitor";
+  mode.addEventListener("change", showPreview);
+  showPreview();
   let busy = false;
   win.default(win.btn("Send", 11, 213, async () => {
     if (busy) return;
     busy = true;
     const chosen = Object.keys(outputName)[mode.selectedIndex];
     // The browser only shows its list of devices right after a click.
-    if (chosen === "Adapter" ? await connect() : chosen === "Monitor" ? await ask(CrtWarning) : true) {
+    if (chosen === "Adapter" ? await connect() : await ask(CrtWarning)) {
       setOutput(chosen);
       store.ShowTutorial = show.checked;
       win.close(true);
@@ -58,14 +63,14 @@ function ready() {
 
 /** Sends the data and shows progress. True if everything was sent. */
 function transmit(sample) {
-  const way = output(), adapter = way === "Adapter", simulated = way === "Simulated";
-  const win = new Win(outputName[way] + (simulated ? "" : " Transmission"), 352, 176, "Sending Data");
+  const way = output(), adapter = way === "Adapter";
+  const win = new Win(outputName[way] + " Transmission", 352, 176, "Sending Data");
   const status = win.label("", 16, 18, 320, 32, "wrap center"), detail = win.label("", 16, 54, 320, 30, "wrap center plain"), gauge = win.gauge(40, 90, 272, 23);
   const retry = win.btn("&Retry", 47, 134, () => run(), 80), details = win.btn("&Details...", 136, 134, () => packetList(plan), 80), cancel = win.btn("&Cancel", 225, 134, () => win.cancel(), 80);
   let busy = false, stopping = false, done = false, plan = null;
 
   win.cancel = () => { if (busy) stopping = true; else win.close(done); };  // stays open to show that it stopped
-  const leaving = e => { if (busy && !simulated) e.preventDefault(); };
+  const leaving = e => { if (busy) e.preventDefault(); };
   addEventListener("beforeunload", leaving);
   win.cleanup.push(() => removeEventListener("beforeunload", leaving));
 
@@ -73,17 +78,6 @@ function transmit(sample) {
     status.textContent = fraction === 0 || step.startsWith("Sync") ? "Synchronizing\nHold the watch in front of the LED" : "Sending data";
     detail.textContent = step;
     gauge.set(fraction, Math.round(fraction * 100) + "%");
-  }
-
-  async function simulate() {
-    const total = plan.packets.reduce((sum, p) => sum + p.bytes.length, 0);
-    let sent = 0;
-    for (const p of plan.packets) {
-      if (stopping) throw new Stopped();
-      progress(sent / total, p.description);
-      await new Promise(resolve => setTimeout(resolve, Math.min(150, Math.max(20, 1500 / plan.packets.length))));
-      sent += p.bytes.length;
-    }
   }
 
   async function run() {
@@ -97,24 +91,19 @@ function transmit(sample) {
     try {
       if (adapter) {
         status.textContent = "Looking for the Timex Notebook Adapter...";
-        const port = await known() ?? await connect();
-        if (!port) throw new Error("Timex Notebook Adapter not found.\nPlease check connection to PC.");
-        await withAdapter(port, async link => {
+        await withAdapter(async link => {
           if (stopping) throw new Stopped();
           plan = call("build", store, sample, way, 0, 60);  // reads the clock, so as late as possible
           await link.send(plan.packets, progress, () => stopping);
         });
-      } else if (way === "Monitor") {
+      } else {
         status.textContent = "Preparing";
         problem = await sendOnScreen((height, rate) => plan = call("build", store, sample, way, height, rate), () => stopping);
-      } else {
-        plan = call("build", store, sample, way, 0, 60);
-        await simulate();
       }
       done = true;
       gauge.set(1, "100%");
       status.textContent = "Transmission completed.";
-      detail.textContent = problem ?? (!simulated ? "The watch should show COMM DONE, DATA OK.\nIf it shows an error, click Retry." : "Nothing was sent. Click Details to see what your watch would have received.");
+      detail.textContent = problem ?? "The watch should show COMM DONE, DATA OK.\nIf it shows an error, click Retry.";
     } catch (e) {
       status.textContent = e instanceof Stopped ? "Transmission aborted." : e.message;
       detail.textContent = e instanceof Stopped ? "" : "Transmission aborted.";

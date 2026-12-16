@@ -135,11 +135,11 @@ export function sounds() {
 
 export const NoSerial = "This browser cannot reach USB devices. Please open this page in Chrome, Edge or Firefox 151 or newer on a computer.";
 
-/** Asks the user to choose the adapter from the browser's list, unless one is already known. Call it from a click. */
+/** Asks the user to choose the adapter from the browser's list, unless a port is already allowed. Call it from a click. False if there is none. */
 export async function connect() {
-  if (!adapter.supported) { await error(NoSerial); return null; }
-  try { return await adapter.known() ?? await adapter.choose(); }
-  catch (e) { await error("The browser did not give access to the adapter.\n\n" + e.message); return null; }
+  if (!adapter.supported) { await error(NoSerial); return false; }
+  try { return (await adapter.known()).length > 0 || !!await adapter.choose(); }
+  catch (e) { await error("The browser did not give access to the adapter.\n\n" + e.message); return false; }
 }
 
 /** A box with pictures to choose from. @param items [value, art, text] */
@@ -149,7 +149,7 @@ function picks(win, items, current, choose) {
     const b = el("button");
     b.style.top = 2 + 86 * i + "px";
     b.tabIndex = 0;
-    b.append(el("span", "", text), picture ? art(picture) : "");
+    b.append(el("span", "", text), art(picture));
     b.onclick = () => { mark(value); choose(value); };
     box.append(b);
     return b;
@@ -173,7 +173,7 @@ export function wizard() {
   const heading = (title, text) => { win.label(title, 16, 18, 278, 24, "bigtitle center"); win.label(text, 17, 55, 288, 84, "wrap"); };
   const pages = [
     () => {
-      heading("Welcome to Timex Data Link", "The Timex Data Link Watch comes in several different styles. This page sends data to it with a Timex Notebook Adapter, a Raspberry Pi Pico that takes its place, or a CRT monitor. This wizard will guide you through selecting a watch type and an output type.");
+      heading("Welcome to Timex Data Link", "The Timex Data Link Watch comes in several different styles. This page sends data to it with a Timex Notebook Adapter, a Raspberry Pi Pico or Arduino that takes its place, or a CRT monitor. This wizard will guide you through selecting a watch type and an output type.");
       win.picture("wizard-welcome", 324, 16, true);
     },
     () => {
@@ -189,18 +189,18 @@ export function wizard() {
       win.btn("&Other Devices...", 380, 287, async () => { const m = await otherDevice(device); if (m) { choose(m); mark(m); } }, 111);
     },
     () => {
-      heading("Are you a Road Warrior?", "Any Timex Data Link Watch will work with your PC if you use a Timex Notebook Adapter, or a Raspberry Pi Pico with the DIY_Datalink_Adapter firmware.  Without one, you can use a CRT monitor.");
-      const yes = win.option("&Yes, I have an adapter or a Pico", 18, 148, 290, "adapter", way === "Adapter"), no = win.option("N&o, I do not have an adapter", 18, 171, 290, "adapter", way !== "Adapter"), other = way === "Simulated" ? way : "Monitor";
-      yes.onchange = no.onchange = () => way = yes.checked ? "Adapter" : other;
+      heading("Are you a Road Warrior?", "Any Timex Data Link Watch will work with your PC if you use a Timex Notebook Adapter, or a Raspberry Pi Pico or Arduino with adapter firmware.  Without one, you can use a CRT monitor.");
+      const yes = win.option("&Yes, I have an adapter, a Pico or an Arduino", 18, 148, 290, "adapter", way === "Adapter"), no = win.option("N&o, I do not have an adapter", 18, 171, 290, "adapter", way !== "Adapter");
+      yes.onchange = no.onchange = () => way = yes.checked ? "Adapter" : "Monitor";
       if (!adapter.supported) win.label(NoSerial, 18, 205, 288, 60, "wrap plain");
       win.picture("wizard-adapter", 324, 16, true);
     },
     () => {
-      heading("Select Output Type", "To transmit via a CRT monitor, click the monitor on the right. To transmit via the Timex Notebook Adapter or a Pico, click the adapter. A simulated sync only shows what would be sent.");
+      heading("Select Output Type", "To transmit via a CRT monitor, click the monitor on the right. To transmit via the Timex Notebook Adapter, or a Pico or Arduino in its place, click the adapter.");
       const name = win.label("Adapter:", 17, 120, 60), current = win.sunken(17, 136, 268, 22), result = win.label("", 17, 226, 290, 84, "wrap");
       const show = async () => current.textContent = adapter.describe(await adapter.known());
       show();
-      const all = win.check("Show all ports (original adapter, Arduino)", 17, 166, 290, adapter.showAllPorts());
+      const all = win.check("Show all ports (original adapter, others)", 17, 166, 290, adapter.showAllPorts());
       all.onchange = () => { adapter.setShowAllPorts(all.checked); show(); };
       const busy = async work => {
         choose.disabled = test.disabled = true;
@@ -208,25 +208,26 @@ export function wizard() {
       };
       const choose = win.btn("&Choose Adapter...", 17, 192, () => busy(async () => { if (await adapter.choose()) result.textContent = ""; await show(); }), 130);
       const test = win.btn("&Test Adapter", 155, 192, () => busy(async () => {
-        const port = await connect();
+        const any = await connect();
         await show();
-        if (!port) return;
+        if (!any) return;
         result.textContent = "Looking for the adapter...";
-        await adapter.withAdapter(port, () => result.textContent = "The adapter answered.");
+        try { await adapter.withAdapter(() => {}); } finally { await show(); }
+        result.textContent = "The adapter answered.";
       }), 130);
       if (!adapter.supported) choose.disabled = test.disabled = true;
-      const testCrt = win.btn("&Test", 17, 192, async () => {
+      const testCrt = win.btn("C&alibrate", 17, 192, async () => {
         try {
           spacing = await testScreen(spacing);
           result.textContent = "Congratulations! You are now ready to enter the world of wireless PC-to-Watch communications.";
         } catch (e) {
-          result.textContent = e instanceof adapter.Stopped ? "If the watch did not beep, make sure that it reads COMM READY and try another distance. Then click Test again and change the line spacing with the up and down arrow keys." : e.message;
+          result.textContent = e instanceof adapter.Stopped ? "If the watch did not beep, make sure that it reads COMM READY and try another distance. Then click Calibrate again and change the line spacing with the up and down arrow keys." : e.message;
         }
         testCrt.focus();
       });
       const about = {
-        Adapter: adapter.supported ? "" : NoSerial, Simulated: "Nothing is sent. You see what your watch would have received.",
-        Monitor: "This needs a real CRT monitor. Flat screens cannot send. A browser's timing is less exact than the Windows app's, so it may take a few tries. Test fills the screen with flashing lines. Do not use it if flickering light can cause you seizures.",
+        Adapter: adapter.supported ? "" : NoSerial,
+        Monitor: "This needs a real CRT monitor. Flat screens cannot send. A browser's timing is less exact than the Windows app's, so it may take a few tries. Calibrate fills the screen with flashing lines. Do not use it if flickering light can cause you seizures.",
       };
       const choice = v => {
         way = v;
@@ -234,7 +235,7 @@ export function wizard() {
         for (const c of [name, current, all.parentElement, choose, test]) c.hidden = v !== "Adapter";
         testCrt.hidden = v !== "Monitor";
       };
-      picks(win, [["Monitor", "output-crt", "CRT\nMonitor"], ["Adapter", "output-adapter", "Notebook\nAdapter or Pico"], ["Simulated", null, "Simulated Sync\n(nothing is sent)"]], way, choice);
+      picks(win, [["Monitor", "output-crt", "CRT\nMonitor"], ["Adapter", "output-adapter", "Notebook\nAdapter, Pico\nor Arduino"]], way, choice);
       choice(way);
     },
     () => {

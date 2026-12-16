@@ -2,8 +2,11 @@
 // It works like AdapterLink.cs: the adapter echoes every byte, and the echo is checked.
 
 const ByteTime = 25, PacketTime = 250;  // milliseconds; the watch needs these pauses to keep up
-const Pico = 0x2e8a;                    // Raspberry Pi's USB vendor number
+const OpenTime = 5000;                   // some Bluetooth ports take much longer to open; they are not adapters
+/** USB vendor numbers of the boards that can stand in for the adapter. The browser's list shows only these at first. */
+const Boards = { 0x2e8a: "Raspberry Pi Pico", 0x1b4f: "SparkFun Pro Micro", 0x2341: "Arduino", 0x2a03: "Arduino" };
 const AllPortsKey = "datalink-sync-all-ports";
+const NotFound = "Timex Notebook Adapter not found. Please check the cable, or choose another device in File, Advanced.";
 
 export const supported = "serial" in navigator;
 export class Stopped extends Error {}
@@ -13,27 +16,36 @@ let nextId = 0;
 worker.onmessage = ({ data }) => { waiting.get(data)(); waiting.delete(data); };
 const pause = ms => new Promise(resolve => { waiting.set(++nextId, resolve); worker.postMessage({ id: nextId, ms }); });
 
-/** Whether to offer every serial port, for an original Timex adapter or an Arduino. Otherwise only a Pico. */
+/** Whether to offer every serial port, for an original Timex adapter or any other board. */
 export const showAllPorts = () => localStorage.getItem(AllPortsKey) === "1";
 export const setShowAllPorts = on => localStorage.setItem(AllPortsKey, on ? "1" : "0");
 
-const isPico = port => port.getInfo().usbVendorId === Pico;
-let chosen;
+const vendor = port => port.getInfo().usbVendorId;
+/** The port that answered last, or else the one the user has just chosen. */
+let best, answered = false;
 
-/** The adapter the user has allowed this page to use, if it is connected. */
+/** The connected ports the user has allowed this page to use, the likeliest adapter first. */
 export async function known() {
-  if (!supported) return null;
-  const ports = await navigator.serial.getPorts();
-  return ports.includes(chosen) ? chosen : ports.find(isPico) ?? (showAllPorts() ? ports[0] : null) ?? null;
+  if (!supported) return [];
+  const rank = port => port === best ? 0 : vendor(port) === 0x2e8a ? 1 : vendor(port) in Boards ? 2 : 3;
+  return (await navigator.serial.getPorts()).sort((a, b) => rank(a) - rank(b));
 }
 
 /** Opens the browser's list of devices. Must be called from a click. Null if the user closed it. */
 export async function choose() {
-  try { return chosen = await navigator.serial.requestPort(showAllPorts() ? {} : { filters: [{ usbVendorId: Pico }] }); }
+  const filters = Object.keys(Boards).map(id => ({ usbVendorId: Number(id) }));
+  try { best = await navigator.serial.requestPort(showAllPorts() ? {} : { filters }); }
   catch (e) { if (e.name === "NotFoundError") return null; throw e; }
+  answered = false;
+  return best;
 }
 
-export const describe = port => !port ? "None chosen yet" : isPico(port) ? "Raspberry Pi Pico" : "Serial port";
+/** @param ports from known() */
+export function describe(ports) {
+  if (!ports.length) return "None chosen yet";
+  const name = port => Boards[vendor(port)] ?? "Serial port";
+  return answered && ports[0] === best ? `Adapter found (${name(best)})` : [...new Set(ports.map(name))].join(", ");
+}
 
 class AdapterLink {
   received = [];
@@ -41,8 +53,11 @@ class AdapterLink {
   constructor(port) { this.port = port; }
 
   async open() {
-    try { await this.port.open({ baudRate: 9600 }); }
-    catch { throw new Error("The adapter could not be opened. Check the USB cable, and close other programs or tabs that may be using it."); }
+    let late;
+    const opening = this.port.open({ baudRate: 9600 });
+    try { await Promise.race([opening, new Promise((_, reject) => late = setTimeout(reject, OpenTime))]); }
+    catch { opening.then(() => this.port.close()).catch(() => {}); throw new Error("The adapter could not be opened. Check the USB cable, and close other programs or tabs that may be using it."); }
+    finally { clearTimeout(late); }
     await this.port.setSignals({ dataTerminalReady: true, requestToSend: true }).catch(() => {});  // some ports have none
     this.writer = this.port.writable.getWriter();
     this.reader = this.port.readable.getReader();
@@ -115,16 +130,27 @@ class AdapterLink {
   async close() {
     try { await this.reader?.cancel(); } catch { /* already gone */ }
     await this.reading;
-    try { this.reader?.releaseLock(); this.writer?.releaseLock(); await this.port.close(); } catch { /* already gone */ }
+    if (!this.reader) return;  // was never opened
+    try { this.reader.releaseLock(); this.writer.releaseLock(); await this.port.close(); } catch { /* already gone */ }
   }
 }
 
-/** Connects, checks that the adapter answers, and hands it to use(). The port is always closed again. */
-export async function withAdapter(port, use) {
-  const link = new AdapterLink(port);
+/** Finds the adapter by asking every allowed port, and hands it to use(). The ports are always closed again. */
+export async function withAdapter(use) {
+  const links = (await known()).map(port => new AdapterLink(port));
+  const checks = links.map(async link => { await link.open(); return link.answers(); });  // all at once: each takes over two seconds
+  checks.forEach(check => check.catch(() => {}));  // reported below
+  let problem;
   try {
-    await link.open();
-    if (!await link.answers()) throw new Error("Timex Notebook Adapter not found.\nPlease check connection to PC.");
-    return await use(link);
-  } finally { await link.close(); }
+    for (const [i, link] of links.entries()) {
+      try { if (!await checks[i]) continue; } catch (e) { problem ??= e; continue; }
+      [best, answered] = [link.port, true];
+      return await use(link);
+    }
+    answered = false;
+    throw problem ?? new Error(NotFound);
+  } finally {
+    await Promise.allSettled(checks);
+    await Promise.all(links.map(link => link.close()));
+  }
 }

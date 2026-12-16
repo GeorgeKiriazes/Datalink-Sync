@@ -16,7 +16,7 @@ Put it back into COMM READY and click Retry. Shade the watch from bright light a
 CRT MONITOR
 The whole screen flickers while sending. Do not use this if flickering light can cause you seizures.
 Every picture must be shown for exactly one refresh of the monitor. If one stays too long, the watch reports an error: close other programs and send again.
-If the watch does not beep at all, try Test in File, Advanced. The up and down arrow keys change the line spacing until it beeps.
+If the watch does not beep at all, try Calibrate in File, Advanced. The up and down arrow keys change the line spacing until it beeps.
 
-SIMULATED SYNC
-Goes through the same steps without an adapter and lists every packet under Details.
+PREVIEW
+With CRT Monitor chosen, Preview lists everything that would be sent, without sending or flashing anything. After sending, Details shows the same list.
