@@ -27,6 +27,8 @@ export async function start() {
 }
 
 export function save() { localStorage.setItem(Key, JSON.stringify(store)); }
+/** Deletes everything this page has saved. Other pages of the same site keep theirs. */
+export function deleteAll() { for (const key of Object.keys(localStorage)) if (key.startsWith(Key)) localStorage.removeItem(key); }
 export function replaceStore(next) { store = next; save(); }
 
 /** How data gets to the watch: "Adapter" or "Monitor". */

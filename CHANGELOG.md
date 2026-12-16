@@ -1,5 +1,25 @@
 # Release notes
 
+## 1.2.1
+Adds a way to start over, and lets phones show the CRT screens.
+
+**Rather not install anything?** Use the web version in your browser: https://georgekiriazes.github.io/Datalink-Sync/
+
+**New**
+- **Reset** in the File menu deletes everything you have entered and all settings, then starts again as if new. It asks first. WristApp files you added to the program's folder stay.
+
+**Fixed**
+- Web version: where the browser allows no full screen, such as on an iPhone, Calibrate and sending with a CRT monitor now use the whole page instead of stopping with an error. A tap ends them. A watch cannot read the lines from a phone.
+
+**Changed**
+- Web version: fewer links at the bottom of the page.
+
+**Warning:** while sending with a CRT monitor, the whole screen flickers. Do not use it if flickering light can cause you seizures.
+
+**Which file?** Most people need `Datalink-Sync-1.2.1-Setup.exe`. The `-portable.zip` is the same app without an installer. What you typed in an older version is kept.
+
+**A Pico also needs its firmware**, made by famiclone6502. Download it from [DIY_Datalink_Adapter](https://github.com/famiclone6502/DIY_Datalink_Adapter/releases/latest). If your Pico already has it, you're set. The [README](https://github.com/GeorgeKiriazes/Datalink-Sync#readme) has step-by-step instructions.
+
 ## 1.2.0
 Finds any adapter by itself, and the web version now fits on phones.
 

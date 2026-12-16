@@ -8,6 +8,6 @@ The bar at the bottom left shows how full the watch's memory will be.
 
 Buttons are grey if your watch does not have that feature. To choose another watch, use File, Advanced.
 
-Your information is saved on this PC in %APPDATA%\TimexDataLink\data.json. Nothing is sent over the internet.
+Your information is saved on this PC in %APPDATA%\TimexDataLink\data.json. Nothing is sent over the internet. File, Reset deletes all of it and starts the app again as if it were new.
 
 Press F1 in any window for help about it.

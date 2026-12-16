@@ -9,7 +9,7 @@ The bar at the bottom left shows how full the watch's memory will be.
 Buttons are grey if your watch does not have that feature. To choose another watch, use File, Advanced.
 
 YOUR INFORMATION
-What you type is saved in this browser, on this computer. It is not sent over the internet. Clearing the browser's site data deletes it, so keep a copy with File, Save Backup.
+What you type is saved in this browser, on this computer. It is not sent over the internet. Clearing the browser's site data deletes it, so keep a copy with File, Save Backup. File, Reset also deletes all of it and starts the page again as if it were new.
 The backup is the same file that the Windows app keeps as %APPDATA%\TimexDataLink\data.json, so it can be used to move your information from one to the other.
 
 Press F1 in any window for help about it.

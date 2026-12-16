@@ -52,6 +52,18 @@ public class AppTests : IDisposable
     }
 
     [Fact]
+    public void ResetDeletesEverything()
+    {
+        File.WriteAllText(Path.Combine(folder, "data.json"), "{ broken");
+        var store = Store.Load();
+        store.Device = WatchModel.Datalink150s;
+        store.Save();
+        Store.Delete();
+        Assert.Empty(Directory.GetFileSystemEntries(folder));
+        Assert.Null(Store.Load().Device);
+    }
+
+    [Fact]
     public void DamagedFileIsKeptAside()
     {
         File.WriteAllText(Path.Combine(folder, "data.json"), "{ broken");

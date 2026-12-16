@@ -5,7 +5,7 @@ import { alarms, anniversaries, appointments, lists, phones } from "./editors.js
 import { sounds, timeSettings, wizard, wristApps } from "./settings.js";
 import { tunes } from "./tunes.js";
 import { send, tutorial } from "./sending.js";
-import { about, contact, help, importFile, openBackup, print, saveBackup } from "./misc.js";
+import { about, contact, help, importFile, openBackup, print, reset, saveBackup } from "./misc.js";
 
 const Width = 702, Height = 536;  // of the largest window, Play Tunes
 
@@ -34,7 +34,7 @@ function mainWindow() {
   };
   win.menus([
     ["&File", ["&Send Sample Data", () => open(() => send(true))], ["&Import...", () => open(importFile)], ["&Print...", () => open(print)], null,
-      ["&Open Backup...", () => open(openBackup)], ["Save &Backup...", saveBackup], null, ["&Advanced...", () => open(wizard)]],
+      ["&Open Backup...", () => open(openBackup)], ["Save &Backup...", saveBackup], null, ["&Advanced...", () => open(wizard)], ["&Reset...", () => open(reset)]],
     // Microsoft Schedule+ 1.0 no longer exists, so these are greyed out, as in the original without it.
     ["&Options", ["Get &Appts from Microsoft Schedule+ 1.0", null], ["Get &Tasks from Microsoft Schedule+ 1.0", null], ["Get &Schedule+ 1.0 Data on Every Send", null]],
     ["&Help", ["Timex Data Link &Software Help", () => help("Overview")], ["Timex Data Link &Watch Help...", () => help("Your Watch")], ["Timex Data &Link WristApp Help...", () => help("WristApps")],

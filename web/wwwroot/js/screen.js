@@ -5,12 +5,13 @@ import { call } from "./core.js";
 import { Stopped } from "./adapter.js";
 
 const CalibrationSeconds = 2;
+const Touch = matchMedia("(pointer: coarse)").matches;  // no keyboard: a tap works like Enter
 
 /** The browser shows each drawing on the next refresh, if the page is not too late. Gives the time of that refresh. */
 const nextFrame = () => new Promise(requestAnimationFrame);
 
 /**
- * Sends the data. Call it right after a click, or the browser will not allow the full screen.
+ * Sends the data. Call it right after a click, or the browser will not allow the full screen. It then uses the page instead.
  * @param prepare called after the calibration with the height in pixels and the refresh rate; gives { frames, lineHeight }
  * @returns what went wrong with the timing, or nothing
  */
@@ -20,7 +21,7 @@ export const sendOnScreen = (prepare, stopping) => withScreen(stopping, async sc
   for (const [i, lines] of frames.entries()) {
     const now = Math.floor(i * 100 / frames.length);
     // The text changes only in the pauses between packets, where a late refresh does no harm.
-    if (now !== percent && (i === 0 || !lines.length && !frames[i - 1].length)) text = ["Timex Data Link Transmission", "Press <ENTER> to abort", `${percent = now}% Sent`];
+    if (now !== percent && (i === 0 || !lines.length && !frames[i - 1].length)) text = ["Timex Data Link Transmission", Touch ? "Tap the screen to abort" : "Press <ENTER> to abort", `${percent = now}% Sent`];
     times.push(await nextFrame());
     if (screen.keys.includes("Enter")) throw new Stopped();
     screen.draw(lines, lineHeight, text);
@@ -28,6 +29,7 @@ export const sendOnScreen = (prepare, stopping) => withScreen(stopping, async sc
   times.push(await nextFrame());
   screen.draw([], 0);
   times.push(await nextFrame());
+  if (!screen.full) return "The browser did not allow the full screen,\nso a watch could not have read the lines.";
   // Each drawing is shown one refresh after the time noted with it. Only pictures with lines must not stay too long.
   const late = frames.reduce((sum, lines, i) => sum + (lines.length ? Math.max(0, Math.round((times[i + 1] - times[i]) * screen.rate / 1000) - 1) : 0), 0);
   if (late) return `The screen was late ${late} time${late === 1 ? "" : "s"}. If the watch shows an error,\nclick Retry, or use the Windows app.`;
@@ -37,7 +39,7 @@ export const sendOnScreen = (prepare, stopping) => withScreen(stopping, async sc
 export const testScreen = adjust => withScreen(() => false, async screen => {
   for (;;) {
     const { frames, lineHeight, limit } = call("syncLines", screen.height, screen.rate, adjust);
-    const text = ["Timex Data Link Synchronization", "Press <ENTER> when the watch beeps, <ESC> to cancel, <UP/DOWN> to adjust", `${Math.round(screen.rate)} Hz ${adjust < 0 ? "" : "+"}${adjust}%`];
+    const text = ["Timex Data Link Synchronization", Touch ? "Tap the screen when the watch beeps" : "Press <ENTER> when the watch beeps, <ESC> to cancel, <UP/DOWN> to adjust", `${Math.round(screen.rate)} Hz ${adjust < 0 ? "" : "+"}${adjust}%`];
     for (const before = adjust; before === adjust;) {
       for (const lines of frames) {
         await nextFrame();
@@ -51,7 +53,7 @@ export const testScreen = adjust => withScreen(() => false, async screen => {
   }
 });
 
-/** Fills the screen, measures how often it refreshes, and does the work. Esc or leaving the full screen stops it. */
+/** Fills the screen, or the page where there is no full screen (iPhones), measures how often it refreshes, and does the work. Esc or leaving the full screen stops it. */
 async function withScreen(stopping, work) {
   const dialog = el("dialog", "screen"), canvas = el("canvas"), keys = [];
   dialog.append(canvas);
@@ -60,11 +62,13 @@ async function withScreen(stopping, work) {
   let closed = false;
   const changed = () => { if (!document.fullscreenElement) closed = true; };
   const pressed = e => { e.preventDefault(); e.stopPropagation(); if (!e.repeat) keys.push(e.key); if (e.key === "Escape") closed = true; };
+  dialog.addEventListener("pointerdown", e => { if (e.pointerType === "touch") keys.push("Enter"); });
   addEventListener("keydown", pressed, true);
   try {
     dialog.showModal();
-    try { await canvas.requestFullscreen({ navigationUI: "hide" }); } catch { throw new Error("The browser did not allow the full screen.\nPlease click again."); }
-    document.addEventListener("fullscreenchange", changed);
+    let full = true;
+    try { await canvas.requestFullscreen({ navigationUI: "hide" }); } catch { full = false; }
+    if (full) document.addEventListener("fullscreenchange", changed);
     await nextFrame(); await nextFrame();
     const size = canvas.getBoundingClientRect();
     canvas.width = Math.round(size.width * devicePixelRatio);  // real pixels, whatever the page's zoom
@@ -88,7 +92,7 @@ async function withScreen(stopping, work) {
       g.fillText(text[2] ?? "", width / 2 + 624 * unit, 25 * unit);
     }
 
-    const screen = { height, keys, draw, rate: 60, first: height }, intervals = [], start = performance.now();
+    const screen = { full, height, keys, draw, rate: 60, first: height }, intervals = [], start = performance.now();
     for (let last = 0; performance.now() - start < CalibrationSeconds * 1000;) {
       draw([], 0, ["Timex Data Link Auto Calibration", "Please wait while the monitor is calibrated"]);
       const now = await nextFrame();
@@ -98,6 +102,7 @@ async function withScreen(stopping, work) {
     // Some refreshes may have been missed, so they are counted with the help of the usual interval.
     const usual = intervals.toSorted((a, b) => a - b)[intervals.length >> 1], total = list => list.reduce((sum, t) => sum + t, 0);
     if (usual) screen.rate = 1000 * total(intervals.map(t => Math.round(t / usual))) / total(intervals);
+    if (!full && (screen.rate < 50 || screen.rate > 170)) screen.rate = 60;  // only shown, such as on a phone saving power
     screen.first = call("syncLines", height, screen.rate, 0).frames[0][0];
     keys.length = 0;
     return await work(screen);

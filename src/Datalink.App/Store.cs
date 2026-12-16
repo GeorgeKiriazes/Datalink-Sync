@@ -96,6 +96,12 @@ sealed class Store
         File.Move(temporary, FilePath, true);
     }
 
+    /// <summary>Deletes everything that was saved, as if the app had never been used.</summary>
+    public static void Delete()
+    {
+        foreach (string ending in new[] { "", ".new", ".damaged" }) File.Delete(FilePath + ending);
+    }
+
     // ---- what will be sent ----
 
     [JsonIgnore] public WatchModel Model => Device ?? WatchModel.Datalink150;

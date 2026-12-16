@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>Datalink.Web</RootNamespace>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <!-- A smaller download: no language data, and unused library code is left out -->
     <InvariantGlobalization>true</InvariantGlobalization>
     <PredefinedCulturesOnly>false</PredefinedCulturesOnly>

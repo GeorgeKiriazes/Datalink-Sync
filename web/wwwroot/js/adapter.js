@@ -18,6 +18,8 @@ const pause = ms => new Promise(resolve => { waiting.set(++nextId, resolve); wor
 
 /** Whether to offer every serial port, for an original Timex adapter or any other board. */
 export const showAllPorts = () => localStorage.getItem(AllPortsKey) === "1";
+/** Takes back the permission to use the devices chosen before. */
+export async function forgetPorts() { for (const port of await navigator.serial?.getPorts() ?? []) await port.forget?.().catch(() => {}); }
 export const setShowAllPorts = on => localStorage.setItem(AllPortsKey, on ? "1" : "0");
 
 const vendor = port => port.getInfo().usbVendorId;

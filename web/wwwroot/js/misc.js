@@ -1,7 +1,7 @@
 // Help, About, Import, Print and backup files. See MiscForms.cs.
 import { ask, error, info, Win } from "./ui.js";
-import { call, can, dateText, facts, output, outputName, replaceStore, store, timeText } from "./core.js";
-import { describe, known, supported } from "./adapter.js";
+import { call, can, dateText, deleteAll, facts, output, outputName, replaceStore, store, timeText } from "./core.js";
+import { describe, forgetPorts, known, supported } from "./adapter.js";
 
 const Topics = ["Overview", "Setup", "Sending Data", "Appointments", "Anniversaries", "Phone Numbers", "Make a List", "Time Settings", "Alarms", "WristApps", "Watch Sounds", "Play Tunes", "Import", "Your Watch"];
 
@@ -121,6 +121,14 @@ export function print() {
   }));
   win.btn("&Cancel", 121, 164, () => win.cancel());
   return win.show();
+}
+
+/** Starts again as if the page had never been used. */
+export async function reset() {
+  if (!await ask("This deletes everything you have entered and all settings, and starts the page again as if it were new. It cannot be undone.\n\nContinue?")) return;
+  deleteAll();
+  await forgetPorts();
+  location.reload();
 }
 
 // ---- backups: the same file as the Windows app's data.json ----

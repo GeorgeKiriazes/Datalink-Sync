@@ -115,6 +115,7 @@ sealed class MainForm : RetroForm
         Item(file, "&Import...", () => Open(new ImportForm(store)));
         Item(file, "&Print...", () => Open(new PrintForm(store)));
         Item(file, "&Advanced...", RunWizard);
+        Item(file, "&Reset...", Reset);
         file.DropDownItems.Add(new ToolStripSeparator());
         Item(file, "E&xit", Close);
 
@@ -151,6 +152,14 @@ sealed class MainForm : RetroForm
     {
         e.Graphics.TranslateTransform(0, menuHeight);
         base.OnPaint(e);
+    }
+
+    void Reset()
+    {
+        if (!Retro.Ask(this, "This deletes everything you have entered and all settings, and starts the app again as if it were new. It cannot be undone.\n\nContinue?")) return;
+        Store.Delete();
+        store.Device = null;  // so that closing does not save it again
+        Application.Restart();
     }
 
     void RunWizard()
