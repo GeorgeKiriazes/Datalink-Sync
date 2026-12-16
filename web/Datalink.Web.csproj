@@ -1,0 +1,30 @@
+<!-- The web version. It shares the protocol, data, artwork, sounds and help pages with the Windows app: nothing is copied. -->
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>Datalink.Web</RootNamespace>
+    <Version>1.0.0</Version>
+    <!-- A smaller download: no language data, and unused library code is left out -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
+    <TrimMode>partial</TrimMode>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <CompressionEnabled>false</CompressionEnabled>
+    <NoWarn>$(NoWarn);IL2026</NoWarn>  <!-- what is saved as JSON is in this program itself, which is never trimmed -->
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../src/Datalink.Core/Datalink.Core.csproj" />
+    <Compile Include="../src/Datalink.App/Store.cs;../src/Datalink.App/Typed.cs;../src/Datalink.App/CsvImport.cs" LinkBase="Shared" />
+    <EmbeddedResource Include="../assets/timex/TIMEZONE.DAT" LogicalName="zones" />
+    <EmbeddedResource Include="../assets/timex/sounds/*" LogicalName="file/Sounds/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../assets/timex/wristapps/*" LogicalName="file/WristApps/%(Filename)%(Extension)" />
+    <!-- Pages in web/Help replace the Windows app's page of the same name -->
+    <EmbeddedResource Include="../src/Datalink.App/Help/*.txt" LogicalName="help/%(Filename)" />
+    <EmbeddedResource Include="Help/*.txt" LogicalName="webhelp/%(Filename)" />
+    <Content Include="../assets/timex/art/*.png;../assets/app/icon-tunes.png;../assets/app/app.ico" Link="wwwroot/art/%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

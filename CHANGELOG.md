@@ -1,5 +1,9 @@
 # Release notes
 
+## Web version
+The app as a web page, with nothing to install: https://georgekiriazes.github.io/Datalink-Sync/. It sends through the same Pico and
+needs Chrome, Edge, or Firefox 151 or newer on a computer. The Windows app is unchanged.
+
 ## 1.0.0
 First release of Datalink Sync, an unofficial Windows 11 app for Timex Data Link watches.
 
@@ -16,8 +20,11 @@ First release of Datalink Sync, an unofficial Windows 11 app for Timex Data Link
 **Also included**
 - Pico firmware, and a printable enclosure with a lid for a bright 3 mm LED or for the Pico's own LED.
 
+**Tested**
+- With a real watch: a melody made in Play Tunes was sent through a Pico, and it played.
+- The data matches a proven library byte for byte, and a real Pico received all of it correctly.
+
 **Not tested yet**
-- Reception by a real watch. The data matches a proven library byte for byte, and a real Pico received all of it correctly.
 - The exact speed of tunes on the watch.
 - The enclosure has been checked on the computer but not printed, and the LED wiring has not been built.
 

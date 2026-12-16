@@ -1,5 +1,7 @@
 # Datalink Sync
 
+<a href="https://georgekiriazes.github.io/Datalink-Sync/"><img src="docs/images/launch-web.svg" width="420" alt="▶ Launch Web Version: use it in your browser, nothing to install"></a>
+
 An unofficial Windows 11 app for Timex Data Link watches. It sends alarms, appointments, phone numbers, to-do lists,
 anniversaries and the time to the watch, through a Raspberry Pi Pico that takes the place of the Timex Notebook Adapter.
 
@@ -7,6 +9,13 @@ It looks and works like the original Timex Data Link 2.1d software, needs no Win
 **Play Tunes**, a small melody creator for the watch's buzzer.
 
 ![Main window](docs/images/app/main.png)
+
+## Web version
+**[Open it in your browser](https://georgekiriazes.github.io/Datalink-Sync/)** if you would rather not install anything. It looks
+and works like the Windows app and sends through the same Pico, which needs [its firmware](#2-the-picos-firmware) once.
+
+Use Chrome, Edge, or Firefox 151 or newer on a computer. When you first send, the browser asks which device to use: choose the
+Pico and click **Connect**. What you type stays in your browser. Details: [web](web/README.md).
 
 ## Install
 
@@ -61,7 +70,9 @@ Use Windows Settings, Apps. What you typed stays in `%APPDATA%\TimexDataLink`; d
   [timex_datalink_client](https://github.com/synthead/timex_datalink_client) library produces.
 - Sending the time and an alarm through a real Pico: every byte arrived and was echoed back correctly.
 - A melody made in Play Tunes was sent to a real watch, and it played.
-- **Not tested:** the fit of a printed enclosure.
+- The web version, in Chrome: every byte arrived at a real Pico and was echoed back correctly, with the same data and pauses as
+  the Windows app.
+- **Not tested:** the web version with a real watch, or in other browsers, and the fit of a printed enclosure.
 
 ## Play Tunes
 ![Play Tunes](docs/images/app/play-tunes.png)
@@ -92,7 +103,8 @@ To also test a connected Pico, set `$env:DATALINK_PORT = "COM7"` (your port) bef
 |---|---|
 | `src/Datalink.Core` | The watch protocol, tunes and adapter connection. No user interface. |
 | `src/Datalink.App` | The Windows app. `Retro.cs` holds the Windows 95 look, the `…Forms.cs` files the windows. |
-| `tests` | Automatic tests for both. |
+| `web` | The [web version](web/README.md). It uses the folders above and `assets`. |
+| `tests` | Automatic tests for the first two. |
 | `firmware` | Pico firmware, ready to copy, with its source. |
 | `enclosure` | Print files and the OpenSCAD design. |
 | `assets` | `timex`: original artwork, sounds and WristApps. `app`: own artwork. |

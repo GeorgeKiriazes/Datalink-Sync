@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="76" viewBox="0 0 420 76" role="img" aria-label="Launch Web Version">
+  <rect width="420" height="76" fill="#000"/>
+  <path d="M0 0h418v2H2v72H0z" fill="#fff"/>
+  <path d="M2 2h416v72H2z" fill="#808080"/>
+  <path d="M2 2h414v70H2z" fill="#c0c0c0"/>
+  <path d="M40 18v40l34-20z" fill="#008080" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+  <text x="92" y="36" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="24" font-weight="bold" fill="#000">Launch Web Version</text>
+  <text x="92" y="57" font-family="Tahoma, Verdana, Arial, sans-serif" font-size="14" fill="#000">Use it in your browser, nothing to install</text>
+</svg>

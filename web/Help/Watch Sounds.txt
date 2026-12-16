@@ -1,0 +1,7 @@
+A sound theme sets all ten sounds of the Data Link 150 and 150s. Choose a theme, pick a sound on the right and click Play to hear it on the PC. Alarm sounds are shortened here.
+
+"Enable Hourly Chime" and "Enable Button Beep" are switched on the watch together with the sounds.
+
+The original software and the watch may differ slightly in speed.
+
+The Windows app can also use themes of your own (.spc files). To make your own melody, use Play Tunes.
