@@ -26,6 +26,8 @@
     <EmbeddedResource Include="../src/Datalink.App/Help/*.txt" LogicalName="help/%(Filename)" />
     <EmbeddedResource Include="Help/*.txt" LogicalName="webhelp/%(Filename)" />
     <Content Include="../assets/timex/art/*.png;../assets/app/icon-tunes.png;../assets/app/app.ico" Link="wwwroot/art/%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    <!-- The picture shown when the page is shared or listed (og:image in index.html) -->
+    <Content Include="../docs/images/app/main.png" Link="wwwroot/preview.png" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../THIRD-PARTY-NOTICES.txt" Link="wwwroot/THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

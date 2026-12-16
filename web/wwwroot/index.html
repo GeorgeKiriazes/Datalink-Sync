@@ -3,8 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Datalink Sync, web version</title>
-  <meta name="description" content="Send data to a Timex Data Link watch from your browser, through a Raspberry Pi Pico. Nothing to install.">
+  <title>Datalink Sync: Timex Data Link watch software for your browser</title>
+  <meta name="description" content="Free, unofficial Timex Data Link software that runs in your browser. Send alarms, appointments, phone numbers, lists and the time to a Data Link 50, 70, 150, 150s or Ironman watch through a Raspberry Pi Pico or a CRT monitor. Nothing to install.">
+  <link rel="canonical" href="https://georgekiriazes.github.io/Datalink-Sync/">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="George Kiriazes">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Datalink Sync">
+  <meta property="og:title" content="Datalink Sync: Timex Data Link watch software for your browser">
+  <meta property="og:description" content="Send alarms, appointments, phone numbers and the time to a Timex Data Link watch through a Raspberry Pi Pico. Free, open source, nothing to install.">
+  <meta property="og:url" content="https://georgekiriazes.github.io/Datalink-Sync/">
+  <meta property="og:image" content="https://georgekiriazes.github.io/Datalink-Sync/preview.png">
+  <meta property="og:image:alt" content="The Datalink Sync main window, styled like the original Timex Data Link software">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Datalink Sync",
+    "alternateName": "Timex Data Link software",
+    "description": "Unofficial software for Timex Data Link watches. Sends alarms, appointments, phone numbers, to-do lists, anniversaries and the time through a Raspberry Pi Pico adapter or a CRT monitor, and includes a melody creator for the watch's buzzer.",
+    "url": "https://georgekiriazes.github.io/Datalink-Sync/",
+    "image": "https://georgekiriazes.github.io/Datalink-Sync/preview.png",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Windows 11, Web browser (Chrome, Edge, Firefox 151+)",
+    "softwareVersion": "1.1.0",
+    "license": "https://opensource.org/licenses/MIT",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Person", "name": "George Kiriazes", "url": "https://github.com/GeorgeKiriazes" },
+    "downloadUrl": "https://github.com/GeorgeKiriazes/Datalink-Sync/releases/latest"
+  }
+  </script>
   <link rel="icon" href="art/app.ico">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -18,7 +48,14 @@
     <a href="https://github.com/GeorgeKiriazes/Datalink-Sync">Source and help on GitHub</a> |
     <a href="THIRD-PARTY-NOTICES.txt">Licenses</a>
   </footer>
-  <noscript>This page needs JavaScript.</noscript>
+  <noscript>
+    <h1>Datalink Sync: Timex Data Link watch software</h1>
+    <p>This page needs JavaScript. Datalink Sync is free, unofficial software for Timex Data Link watches (models 50, 70, 150 and 150s, and the Timex Ironman Triathlon).
+    It sends alarms, appointments, phone numbers, to-do lists, anniversaries and the time to the watch through a Raspberry Pi Pico,
+    which takes the place of the Timex Notebook Adapter, or the original way with a CRT monitor. It looks and works like the
+    Timex Data Link 2.1d software and adds Play Tunes, a melody creator for the watch's buzzer. A
+    <a href="https://github.com/GeorgeKiriazes/Datalink-Sync/releases/latest">Windows 11 app</a> is also available.</p>
+  </noscript>
   <pre id="print"></pre>
   <script type="module" src="js/main.js"></script>
 </body>
