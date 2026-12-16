@@ -1,0 +1,14 @@
+COMM READY SCREEN, DEVICE, WHAT CAN BE SENT
+
+No number: Data Link 50 and 70. Time, alarms, appointments, anniversaries, phone numbers, lists.
+V2.0: Data Link 150. All of that plus WristApps, sounds and tunes.
+V2.1: Data Link 150s (the smaller one). The same as the 150.
+
+Motorola Beepwear Pro: time, 8 alarms, phone numbers, chime and button beep.
+Timex Ironman Triathlon (Data Link): time, 10 alarms, phone numbers, chime and button beep.
+DSI e-BRAIN: time and phone numbers only. Its spoken phrases are not supported.
+
+The Data Link USB (2003) is a different watch that connects with a cable. It is not supported.
+
+BUTTONS
+MODE goes to the next function and finally to COMM MODE. NEXT and PREVIOUS step through entries. SET/DELETE changes settings or deletes an entry. INDIGLO lights the display.

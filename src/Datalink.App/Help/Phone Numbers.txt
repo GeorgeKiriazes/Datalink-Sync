@@ -1,0 +1,3 @@
+Type a name, a number of up to 12 digits and a type (Home, Work, Fax, Cellular or Pager). Only ticked entries are sent. A new entry is ticked automatically.
+
+The watch can also show the letters C, F, H, P and W in a number.

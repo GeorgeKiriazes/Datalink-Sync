@@ -1,0 +1,8 @@
+* text=auto
+*.SPC binary
+*.ZAP binary
+*.DAT binary
+*.uf2 binary
+*.png binary
+*.stl binary
+*.ico binary

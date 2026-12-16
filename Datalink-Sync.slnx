@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Datalink.App/Datalink.App.csproj" />
+    <Project Path="src/Datalink.Core/Datalink.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Datalink.App.Tests/Datalink.App.Tests.csproj" />
+    <Project Path="tests/Datalink.Tests/Datalink.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/" />
+  <Folder Name="/tools/screenshots/">
+    <Project Path="tools/screenshots/Screenshots.csproj" />
+  </Folder>
+</Solution>

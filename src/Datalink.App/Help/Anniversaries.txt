@@ -1,0 +1,3 @@
+Type a date and a name. The year is for your own information: the watch repeats the entry every year.
+
+"Send Anniversaries occurring within" keeps the watch's memory free by sending only those that come up soon.

@@ -1,0 +1,1 @@
+A to-do list. Each entry can have a priority from 1 (highest) to 5 (lowest), and the watch shows them in that order. Only ticked entries are sent.

@@ -1,0 +1,5 @@
+Click the loudspeaker to switch an alarm on or off, then type a time and a message of up to 8 characters.
+
+"Default" clears one alarm. "Send all alarms" replaces every alarm on the watch, including those that are switched off here.
+
+The number on the main window counts the alarms that will sound.

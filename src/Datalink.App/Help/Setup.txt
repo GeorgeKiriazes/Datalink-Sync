@@ -1,0 +1,15 @@
+The setup wizard opens the first time you start the app, and from File, Advanced.
+
+SELECT DEVICE TYPE
+Put the watch in COMM MODE and click the picture that looks exactly like its display. COMM READY without a number is a Data Link 50 or 70, V2.0 is a 150 and V2.1 is a 150s. Click Other Devices for anything else.
+
+SELECT OUTPUT TYPE
+Choose the Notebook Adapter (or Pico), or Simulated Sync to only see what would be sent.
+
+ADAPTER PORT
+Automatic finds a Raspberry Pi Pico by itself. An original Timex adapter cannot be found this way: choose its COM port from the list. Click Test Adapter to check that it answers.
+
+IF THE PICO IS NOT FOUND
+- Use a USB cable that carries data. Some cables only charge.
+- Check that the firmware is on the Pico (see the README).
+- Close other programs that may be using the port.

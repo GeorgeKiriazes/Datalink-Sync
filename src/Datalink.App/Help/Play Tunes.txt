@@ -1,0 +1,21 @@
+Play Tunes lets you write a melody and use it as the sound of your watch's alarms, appointments, hourly chime or finished transmission. It works with the Data Link 150 and 150s.
+
+WRITING A MELODY
+- Click in the grid to add a note. Drag to the right to make it longer.
+- Drag a note to move it. Drag its right end to change its length.
+- Right-click a note to remove it.
+- Click a piano key to hear it.
+- With the keyboard: arrow keys left and right choose a note, up and down change its tone, Shift with left or right changes its length, Ctrl with left or right moves it, Delete removes it.
+
+"Import" turns a ringtone in RTTTL text format into a tune.
+
+WHAT THE WATCH CAN PLAY
+The buzzer has 14 tones and plays one at a time. They are the notes C, D, F and G# in different octaves; there is no E, G, A or B. Melodies that need other notes are moved to the key that fits best, and what is left over becomes the nearest note.
+A note is 1 to 15 steps long. A step is about 0.07 seconds when played on the PC. The speed on the watch may differ a little.
+
+MEMORY
+Every note and every rest takes one byte. All sounds together can take 255 bytes, which leaves room for about 200 notes. Less is free if a WristApp is sent too, because they share the watch's memory.
+A long tune can overwrite part of a large WristApp that is already in the watch. The app warns you before that happens.
+
+SENDING
+Tick what the tune is for, set how often it repeats, and choose Send Selected Tune. All other sounds come from the theme chosen in Watch Sounds.

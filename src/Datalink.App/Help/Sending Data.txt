@@ -1,0 +1,16 @@
+1. Press MODE on the watch until it shows COMM MODE. After a few seconds it shows COMM READY.
+2. Click Send to Watch, then Send.
+3. Hold the watch so that its sensor faces the LED of the adapter, 1/4 inch to 2 inches (1 to 5 cm) away. The first nine seconds are a synchronizing signal, which gives you time to find the right position.
+4. Keep still while the watch beeps. When it is done it shows COMM DONE, DATA OK.
+
+The app checks that the adapter received every byte. It cannot tell whether the watch did: only the watch's own display shows that.
+
+WHAT IS REPLACED
+Appointments, anniversaries, phone numbers and lists share one block of memory. Sending any of them replaces all four on the watch. Anything set to "do not send" in that block is removed from the watch. If all four are set to "do not send", they stay as they are.
+Time, alarms, WristApps and sounds are separate and only change when you send them.
+
+IF THE WATCH SHOWS AN ERROR
+Put it back into COMM READY and click Retry. Shade the watch from bright light and flickering lamps, and try another distance.
+
+SIMULATED SYNC
+Goes through the same steps without an adapter and lists every packet under Details.

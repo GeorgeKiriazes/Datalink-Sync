@@ -1,0 +1,13 @@
+This app prepares information on your PC and sends it to a Timex Data Link watch through a Notebook Adapter, or through a Raspberry Pi Pico that takes its place.
+
+1. Click a button on the main window (Appointments, Alarms and so on) and type in your information.
+2. In each window, choose whether it should be sent. The number on each button shows how many entries will be sent.
+3. Click Send to Watch and follow the steps.
+
+The bar at the bottom left shows how full the watch's memory will be.
+
+Buttons are grey if your watch does not have that feature. To choose another watch, use File, Advanced.
+
+Your information is saved on this PC in %APPDATA%\TimexDataLink\data.json. Nothing is sent over the internet.
+
+Press F1 in any window for help about it.

@@ -1,0 +1,7 @@
+The watch keeps two time zones. Choose a place for each; the three letters beside it are what the watch shows, and you can change them.
+
+Tick "Currently in daylight savings time" if summer time applies there now. The watch does not change over by itself.
+
+The time sent is set slightly ahead to make up for the seconds the transmission takes.
+
+"Set PC clock" opens the Date & time page of Windows Settings. This app never changes the PC clock itself.

@@ -1,0 +1,8 @@
+Type a date, a time and a message. The small buttons next to the date and time open a calendar and a clock.
+
+- The watch stores times in quarter hours, so 10:07 becomes 10:00.
+- A message can be 31 characters long. The watch scrolls longer ones.
+- Only appointments from today until the number of days you choose are sent.
+- "Watch pre-notification beep" sets how long before an appointment the watch beeps.
+
+The Edit menu cuts, copies and pastes, also from and to a spreadsheet program. The View menu sorts.

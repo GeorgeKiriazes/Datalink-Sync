@@ -1,0 +1,8 @@
+Imports entries from a CSV file, which any spreadsheet program can save. One line is one entry:
+
+Appointments:   date, time, text         12/24/2026,6:30 PM,Dinner
+Anniversaries:  date, text               5/1/1977,Ann's birthday
+Phone Book:     name, number, type       Burdell George,404-555-5555,H
+List:           text, priority           Buy milk,2
+
+Dates are month/day/year. The type (H, W, F, C or P) and the priority (1 to 5) may be left out. Text that contains a comma must be in "quotes". A first line with column names is skipped.

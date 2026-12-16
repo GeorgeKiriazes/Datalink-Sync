@@ -1,0 +1,7 @@
+A WristApp is a small extra program for the Data Link 150 and 150s. The watch holds one at a time, and it stays there until you send another, so there is no need to send it every time.
+
+"Input/Configure" appears for WristApps that show text of your own, such as Note.
+
+WristApps and sounds share 804 bytes of memory. A large WristApp leaves little room for a tune.
+
+More WristApps (.zap files) can be added to the WristApps folder next to the program.

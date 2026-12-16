@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>TimexDataLink</AssemblyName>
+    <RootNamespace>Datalink.App</RootNamespace>
+    <Version>1.0.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <ApplicationIcon>../../assets/app/app.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Screenshots" />
+    <InternalsVisibleTo Include="Datalink.App.Tests" />
+    <ProjectReference Include="../Datalink.Core/Datalink.Core.csproj" />
+    <EmbeddedResource Include="../../assets/app/*.png" LogicalName="art/%(Filename)" />
+    <EmbeddedResource Include="../../assets/app/app.ico" LogicalName="app.ico" />
+    <EmbeddedResource Include="Help/*.txt" LogicalName="help/%(Filename)" />
+    <!-- The original Timex artwork, time zones, sounds and WristApps -->
+    <EmbeddedResource Include="../../assets/timex/art/*.png" LogicalName="art/%(Filename)" />
+    <EmbeddedResource Include="../../assets/timex/TIMEZONE.DAT" LogicalName="zones" />
+    <Content Include="../../assets/timex/sounds/*" LinkBase="Sounds" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../assets/timex/wristapps/*" LinkBase="WristApps" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

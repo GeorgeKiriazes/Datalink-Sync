@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+artifacts/
+publish/
+TestResults/
+__pycache__/
+# Original Timex installers: download them yourself, never commit them
+TDL21D.EXE
+WristAppPack.EXE
