@@ -32,7 +32,7 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           $files = @(Get-ChildItem artifacts -File | Where-Object Name -ne "notes.md" | ForEach-Object FullName)
-          if ($files.Count -ne 5) { throw "Expected 5 files to publish but found $($files.Count)." }
+          if ($files.Count -ne 3) { throw "Expected 3 files to publish but found $($files.Count)." }
           gh release view $env:GITHUB_REF_NAME *> $null
           if ($LASTEXITCODE -eq 0) { gh release upload $env:GITHUB_REF_NAME $files --clobber }
           else { gh release create $env:GITHUB_REF_NAME $files --title "Datalink Sync $env:GITHUB_REF_NAME, an unofficial app for Timex Data Link watches" --notes-file artifacts/notes.md }

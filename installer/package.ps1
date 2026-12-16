@@ -1,5 +1,5 @@
-# Builds everything for a release into the "artifacts" folder: the app as installer and zip, the Pico firmware and the
-# enclosure files.   Usage:  installer\package.ps1 -Version 1.0.0 [-InnoSetup <path to ISCC.exe>]
+# Builds everything for a release into the "artifacts" folder: the app as installer and zip, and the enclosure
+# files.   Usage:  installer\package.ps1 -Version 1.0.0 [-InnoSetup <path to ISCC.exe>]
 param(
     [Parameter(Mandatory)][string]$Version,
     [string]$InnoSetup = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
@@ -23,8 +23,6 @@ Compress-Archive "$folder\*" (Join-Path $out "$name-portable.zip")
 & $InnoSetup /Q "/DVersion=$Version" "/DOut=$out" "/DName=$name-Setup" "/DSource=$folder" "$PSScriptRoot\setup.iss"
 if ($LASTEXITCODE -ne 0) { throw "The installer did not build." }
 Remove-Item $folder, (Join-Path $out "build") -Recurse -Force
-
-Copy-Item "$root\firmware\*.uf2" $out
 
 # The enclosure's instructions show pictures from the docs folder, so those go along
 $case = Join-Path $out "case"

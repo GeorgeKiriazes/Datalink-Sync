@@ -13,5 +13,5 @@ For an original Timex adapter or an Arduino, tick "Show all ports" first.
 IF THE PICO IS NOT IN THE LIST
 - Use Chrome or Edge, or Firefox 151 or newer, on a computer. Safari, iPhones and iPads cannot do this.
 - Use a USB cable that carries data. Some cables only charge.
-- Check that the firmware is on the Pico (see the link below the window).
+- Check that the firmware is on the Pico (see the links below the window).
 - Close the Windows app and other tabs or programs that may be using the port.

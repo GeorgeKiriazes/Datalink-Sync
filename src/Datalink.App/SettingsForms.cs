@@ -319,7 +319,7 @@ sealed class WizardForm : RetroForm
 
     void RoadWarrior()
     {
-        Heading("Are you a Road Warrior?", "Any Timex Data Link Watch will work with your PC if you use a Timex Notebook Adapter, or a Raspberry Pi Pico with the firmware that comes with this app.  Without one, you can still enter data and try a simulated sync.");
+        Heading("Are you a Road Warrior?", "Any Timex Data Link Watch will work with your PC if you use a Timex Notebook Adapter, or a Raspberry Pi Pico with the DIY_Datalink_Adapter firmware.  Without one, you can still enter data and try a simulated sync.");
         var yes = Option("&Yes, I have an adapter or a Pico", 18, 148, 290, on: adapter);
         var no = Option("N&o, I do not have an adapter", 18, 171, 290, on: !adapter);
         yes.CheckedChanged += (_, _) => adapter = yes.Checked;

@@ -188,7 +188,7 @@ export function wizard() {
       win.btn("&Other Devices...", 380, 287, async () => { const m = await otherDevice(device); if (m) { choose(m); mark(m); } }, 111);
     },
     () => {
-      heading("Are you a Road Warrior?", "Any Timex Data Link Watch will work with your PC if you use a Timex Notebook Adapter, or a Raspberry Pi Pico with the firmware from this project.  Without one, you can still enter data and try a simulated sync.");
+      heading("Are you a Road Warrior?", "Any Timex Data Link Watch will work with your PC if you use a Timex Notebook Adapter, or a Raspberry Pi Pico with the DIY_Datalink_Adapter firmware.  Without one, you can still enter data and try a simulated sync.");
       const yes = win.option("&Yes, I have an adapter or a Pico", 18, 148, 290, "adapter", useAdapter), no = win.option("N&o, I do not have an adapter", 18, 171, 290, "adapter", !useAdapter);
       yes.onchange = no.onchange = () => useAdapter = yes.checked;
       if (!adapter.supported) win.label(NoSerial, 18, 205, 288, 60, "wrap plain");

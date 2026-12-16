@@ -14,8 +14,8 @@ sealed class AboutForm : RetroForm
         Line(16, 55, 428);
         Label("Original software jointly developed by\nTimex Corporation and Microsoft Corporation", 16, 66, 428, 30, format: Retro.Center);
         Line(16, 106, 428);
-        Label("Not made or endorsed by Timex or Microsoft. The watch protocol comes from timex_datalink_client (MIT license) " +
-            "and the Pico firmware from DIY_Datalink_Adapter (BSD license). See the notices in the program's folder.", 16, 119, 310, 84, font: Retro.Plain, format: Retro.Wrap);
+        Label("Not made or endorsed by Timex or Microsoft. The watch protocol comes from timex_datalink_client (MIT license). " +
+            "The Pico firmware is a separate project, DIY_Datalink_Adapter by famiclone6502. See the notices in the program's folder.", 16, 119, 310, 84, font: Retro.Plain, format: Retro.Wrap);
         var ok = Btn("&OK", 346, 141, Close, 98);
         Btn("&System Info...", 346, 173, () => new SystemInfoForm(store).ShowDialog(this), 98);
         AcceptButton = CancelButton = ok;

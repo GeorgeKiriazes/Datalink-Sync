@@ -4,6 +4,9 @@
 The app as a web page, with nothing to install: https://georgekiriazes.github.io/Datalink-Sync/. It sends through the same Pico and
 needs Chrome, Edge, or Firefox 151 or newer on a computer. The Windows app is unchanged.
 
+The Pico firmware is no longer copied here. Get it from its own project, which always has the newest version:
+https://github.com/famiclone6502/DIY_Datalink_Adapter/releases/latest
+
 ## 1.0.0
 First release of Datalink Sync, an unofficial Windows 11 app for Timex Data Link watches.
 
@@ -18,7 +21,7 @@ First release of Datalink Sync, an unofficial Windows 11 app for Timex Data Link
 - Supports the Data Link 50, 70, 150 and 150s, Beepwear Pro, Ironman Triathlon and e-BRAIN.
 
 **Also included**
-- Pico firmware, and a printable enclosure with a lid for a bright 3 mm LED or for the Pico's own LED.
+- A printable enclosure with a lid for a bright 3 mm LED or for the Pico's own LED.
 
 **Tested**
 - With a real watch: a melody made in Play Tunes was sent through a Pico, and it played.
@@ -28,5 +31,5 @@ First release of Datalink Sync, an unofficial Windows 11 app for Timex Data Link
 - The exact speed of tunes on the watch.
 - The enclosure has been checked on the computer but not printed, and the LED wiring has not been built.
 
-**Which file?** Most people need `Datalink-Sync-1.0.0-Setup.exe` and `DIY_Datalink_Pico.uf2`. The README has step-by-step
-instructions.
+**Which file?** Most people need `Datalink-Sync-1.0.0-Setup.exe`. The Pico also needs its firmware, by famiclone6502, from
+https://github.com/famiclone6502/DIY_Datalink_Adapter/releases/latest. The README has step-by-step instructions.

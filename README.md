@@ -30,8 +30,11 @@ Without a Pico you can still enter data and run a simulated sync.
 Nothing else is needed. .NET is included, and no administrator rights are required.
 
 ### 2. The Pico's firmware
-1. Download `DIY_Datalink_Pico.uf2` (or `DIY_Datalink_Pico2.uf2` for a Pico 2) from the same release.
-   They are also in the [`firmware`](firmware) folder.
+The firmware is made by famiclone6502, in the project [DIY_Datalink_Adapter](https://github.com/famiclone6502/DIY_Datalink_Adapter).
+If your Pico already has it, skip this step.
+
+1. Open [its latest release](https://github.com/famiclone6502/DIY_Datalink_Adapter/releases/latest) and download the file whose name
+   starts with `DIY_Datalink_Pico_` (or `DIY_Datalink_Pico2_` for a Pico 2) and ends in `.uf2`. This app was tested with v1.2.
 2. Hold the white **BOOTSEL** button on the Pico while you plug it into the PC, then let go. A drive called `RPI-RP2`
    (or `RP2350`) appears.
 3. Copy the `.uf2` file onto that drive. The drive disappears by itself: the Pico is ready. Windows needs no driver.
@@ -105,7 +108,6 @@ To also test a connected Pico, set `$env:DATALINK_PORT = "COM7"` (your port) bef
 | `src/Datalink.App` | The Windows app. `Retro.cs` holds the Windows 95 look, the `…Forms.cs` files the windows. |
 | `web` | The [web version](web/README.md). It uses the folders above and `assets`. |
 | `tests` | Automatic tests for the first two. |
-| `firmware` | Pico firmware, ready to copy, with its source. |
 | `enclosure` | Print files and the OpenSCAD design. |
 | `assets` | `timex`: original artwork, sounds and WristApps. `app`: own artwork. |
 | `docs` | Tune research and pictures. |
@@ -124,14 +126,14 @@ This project would not exist without these:
 | [Original WristApps](https://assets.timex.com/html/data_link_wristapps.html) | Timex's page of extra programs for the Data Link 150 and 150s. |
 | [timex_datalink_client](https://github.com/synthead/timex_datalink_client) | The Ruby library by synthead that documents how to talk to the watches. This app's protocol code is a translation of it. |
 | [Timex Notebook Adapter](https://en.wikipedia.org/wiki/Timex_Datalink#Notebook_adapter) | The original adapter from 1997. It plugs into a serial port and sends data with a red LED, for laptops whose screens could not. It should also work with this app, through a COM port, but that has not been tested. |
-| [DIY_Datalink_Adapter](https://github.com/famiclone6502/DIY_Datalink_Adapter) | The adapter rebuilt with a Raspberry Pi Pico or Arduino, by famiclone6502. Its Pico firmware is included here. |
+| [DIY_Datalink_Adapter](https://github.com/famiclone6502/DIY_Datalink_Adapter) | The adapter rebuilt with a Raspberry Pi Pico or Arduino, by famiclone6502. This app uses its Pico firmware. |
 | [timex-datalink-arduino](https://github.com/synthead/timex-datalink-arduino) | Another Notebook Adapter replacement, for Arduino, by synthead. |
 | [Timex Datalink on Wikipedia](https://en.wikipedia.org/wiki/Timex_Datalink) | The history of the watches. |
 
 ## Credits and license
-Protocol: [timex_datalink_client](https://github.com/synthead/timex_datalink_client) (MIT). Firmware:
-[DIY_Datalink_Adapter](https://github.com/famiclone6502/DIY_Datalink_Adapter) (BSD-3-Clause). Full texts are in
-[THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+Protocol: [timex_datalink_client](https://github.com/synthead/timex_datalink_client) (MIT). The full text is in
+[THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). The Pico firmware is not part of this project: it comes from
+[DIY_Datalink_Adapter](https://github.com/famiclone6502/DIY_Datalink_Adapter), under its own license (BSD-3-Clause).
 
 This project's own code, enclosure and documentation are under the [MIT license](LICENSE.txt). The original artwork, sounds
 and WristApps in `assets/timex` are not: they belong to their respective owners. Timex, Data Link and Indiglo are
